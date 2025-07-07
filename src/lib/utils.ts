@@ -38,6 +38,7 @@ export const transformTestCaseResults = (data) =>{
     result: item.result,
     machine: item.machineTitle,
     testcaseId: item.testCaseId,
+    testCaseResultId: item.testCaseResultId,
     timestamp: "" // Not available, so keep empty
   }));
 }
