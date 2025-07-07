@@ -1,84 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { X, ExternalLink, RefreshCcw } from "lucide-react";
 import { StatusCard } from "./StatusCard";
 import { FilterBar } from "./FilterBar";
 import { TestCaseResultsArray, transformTestData } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-//  // Dummy test data for demonstration
-//   const dummyTestData = [
-//     {
-//       id: "1",
-//       testcase: "User Login Authentication",
-//       result: "SUCCESS",
-//       machine: "chrome-ubuntu-01",
-//     },
-//     {
-//       id: "2",
-//       testcase: "Product Search Functionality",
-//       result: "RUNNING",
-//       machine: "firefox-windows-02",
-//     },
-//     {
-//       id: "3",
-//       testcase: "Shopping Cart Operations",
-//       result: "FAILURE",
-//       machine: "safari-macos-03",
-//     },
-//     {
-//       id: "4",
-//       testcase: "Payment Gateway Integration",
-//       result: "QUEUED",
-//       machine: "edge-windows-04",
-//     },
-//     {
-//       id: "5",
-//       testcase: "Email Notification System",
-//       result: "SUCCESS",
-//       machine: "chrome-linux-05",
-//     },
-//     {
-//       id: "6",
-//       testcase: "User Profile Management",
-//       result: "STOPPED",
-//       machine: "firefox-ubuntu-06",
-//     },
-//     {
-//       id: "7",
-//       testcase: "Order History Retrieval",
-//       result: "RUNNING",
-//       machine: "chrome-macos-07",
-//     },
-//     {
-//       id: "8",
-//       testcase: "Social Media Integration",
-//       result: "FAILURE",
-//       machine: "safari-iphone-08",
-//     },
-//     {
-//       id: "9",
-//       testcase: "Mobile Responsiveness Test",
-//       result: "SUCCESS",
-//       machine: "chrome-android-09",
-//     },
-//     {
-//       id: "10",
-//       testcase: "Database Connection Pool",
-//       result: "QUEUED",
-//       machine: "firefox-linux-10",
-//     },
-//     {
-//       id: "11",
-//       testcase: "API Rate Limiting",
-//       result: "STOPPED",
-//       machine: "edge-windows-11",
-//     },
-//     {
-//       id: "12",
-//       testcase: "File Upload Validation",
-//       result: "SUCCESS",
-//       machine: "chrome-ubuntu-12",
-//     },
-//   ];
 
 interface ExecutionDrawerProps {
   isOpen: boolean;
@@ -87,6 +12,7 @@ interface ExecutionDrawerProps {
   testData: TestCaseResultsArray;
   loading?: boolean;
   onRefresh?: () => void;
+  isCompleted?: boolean;
 }
 
 export const ExecutionDrawer: React.FC<ExecutionDrawerProps> = ({
@@ -96,13 +22,11 @@ export const ExecutionDrawer: React.FC<ExecutionDrawerProps> = ({
   testData = [],
   loading,
   onRefresh,
+  isCompleted,
 }) => {
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
 
-  // Use dummy data if no real test data is provided
   const displayData = transformTestData(testData);
-
-  // Filter data based on selected statuses
   const filteredData = useMemo(() => {
     if (selectedStatuses.length === 0) {
       return displayData;
@@ -127,6 +51,28 @@ export const ExecutionDrawer: React.FC<ExecutionDrawerProps> = ({
     const runId = encodeURIComponent(sessionStorage.getItem("runId"));
     window.open(`/test-suite/${runId}`, "_blank");
   };
+
+  const intervalRef = useRef(null);
+  
+  useEffect(() => {
+    intervalRef.current = setInterval(() => {
+      if (isCompleted) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+        console.log("Test completed — stopping interval");
+      } else {
+        onRefresh();
+      }
+    }, 30000);
+  
+    if (isCompleted) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+      console.log("Test completed — stopping interval");
+    }
+  
+    return () => clearInterval(intervalRef.current);
+  }, [onRefresh, isCompleted]); 
 
   return (
     <>

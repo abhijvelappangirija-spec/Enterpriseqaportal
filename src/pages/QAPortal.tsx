@@ -14,7 +14,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Play, Activity, Zap, Eye, Workflow, Route, Shield, Globe, Smartphone, Bug, Gauge, GaugeCircle } from "lucide-react";
+import {
+  Play,
+  Activity,
+  Zap,
+  Eye,
+  Workflow,
+  Route,
+  Shield,
+  Globe,
+  Smartphone,
+  Bug,
+  Gauge,
+  GaugeCircle,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { ExecutionDrawer } from "@/components/ExecutionDrawer";
@@ -45,36 +58,37 @@ const QAPortal = () => {
       status: "Ready",
       lastRun,
     },
-  "regression-test-suite": {
-    key: "regression-test-suite",
-    title: "Regression Test Suite",
-    description: "Ensures core features and critical flows remain stable",
-    icon: Zap, // ⚡ Zap implies speed and essential checks
-    status: "Ready",
-    lastRun: "2024-12-30 14:30:00",
-  },
-  "accessibility-test-suite": {
-    key: "accessibility-test-suite",
-    title: "Accessibility Test Suite",
-    description: "Validates UI compliance with accessibility standards (WCAG)",
-    icon: Eye, // 👁 Eye represents visibility and accessibility
-    status: "Ready",
-    lastRun: "2024-12-30 10:15:00",
-  },
-  "load-test-test-suite": {
-    key: "load-test-test-suite",
-    title: "Load Test Suite",
-    description: "Tests application performance under high traffic or load",
-    icon: GaugeCircle, // ⏱️ GaugeCircle symbolizes performance/load
-    status: "Ready",
-    lastRun: "2024-12-28 15:45:00",
-  },
+    "regression-test-suite": {
+      key: "regression-test-suite",
+      title: "Regression Test Suite",
+      description: "Ensures core features and critical flows remain stable",
+      icon: Zap, // ⚡ Zap implies speed and essential checks
+      status: "Ready",
+      lastRun: "2024-12-30 14:30:00",
+    },
+    "accessibility-test-suite": {
+      key: "accessibility-test-suite",
+      title: "Accessibility Test Suite",
+      description:
+        "Validates UI compliance with accessibility standards (WCAG)",
+      icon: Eye, // 👁 Eye represents visibility and accessibility
+      status: "Ready",
+      lastRun: "2024-12-30 10:15:00",
+    },
+    "load-test-test-suite": {
+      key: "load-test-test-suite",
+      title: "Load Test Suite",
+      description: "Tests application performance under high traffic or load",
+      icon: GaugeCircle, // ⏱️ GaugeCircle symbolizes performance/load
+      status: "Ready",
+      lastRun: "2024-12-28 15:45:00",
+    },
   };
   const [suites, setSuites] = useState(testSuites);
 
   const handleTriggerTest = async (key: string) => {
     console.log(`Triggering ${key}`);
-    
+
     // Only the regression test suite has actual functionality
     if (key !== "e2e-test-suite") {
       return;
@@ -104,11 +118,15 @@ const QAPortal = () => {
       const response = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/triggerTestPlan`,
         {
-          method: "GET",
+          method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
+          body: JSON.stringify({
+            testPlanId: import.meta.env.VITE_TEST_SIGMA_TEST_PLAN_ID,
+            environmentId: import.meta.env.VITE_TEST_SIGMA_ENV_ID,
+          }),
         }
       );
 
@@ -173,7 +191,7 @@ const QAPortal = () => {
 
   return (
     <div className="min-h-screen bg-gray-950">
-      <Header selectedBrand={selectedBrand}/>
+      <Header selectedBrand={selectedBrand} />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
@@ -194,14 +212,30 @@ const QAPortal = () => {
                 <SelectValue placeholder="Select Brand" />
               </SelectTrigger>
               <SelectContent className="bg-gray-800 border-gray-700 text-white">
-                <SelectItem value="chicos" className="hover:bg-gray-700">Chicos</SelectItem>
-                <SelectItem value="whbm" className="hover:bg-gray-700">WHBM</SelectItem>
-                <SelectItem value="soma" className="hover:bg-gray-700">Soma</SelectItem>
-                <SelectItem value="lb" className="hover:bg-gray-700">Lane Bryant</SelectItem>
-                <SelectItem value="haven" className="hover:bg-gray-700">Haven</SelectItem>
-                <SelectItem value="talbots" className="hover:bg-gray-700">Talbots</SelectItem>
-                <SelectItem value="loft" className="hover:bg-gray-700">Loft</SelectItem>
-                <SelectItem value="anntaylor" className="hover:bg-gray-700">Ann Taylor</SelectItem>
+                <SelectItem value="chicos" className="hover:bg-gray-700">
+                  Chicos
+                </SelectItem>
+                <SelectItem value="whbm" className="hover:bg-gray-700">
+                  WHBM
+                </SelectItem>
+                <SelectItem value="soma" className="hover:bg-gray-700">
+                  Soma
+                </SelectItem>
+                <SelectItem value="lb" className="hover:bg-gray-700">
+                  Lane Bryant
+                </SelectItem>
+                <SelectItem value="haven" className="hover:bg-gray-700">
+                  Haven
+                </SelectItem>
+                <SelectItem value="talbots" className="hover:bg-gray-700">
+                  Talbots
+                </SelectItem>
+                <SelectItem value="loft" className="hover:bg-gray-700">
+                  Loft
+                </SelectItem>
+                <SelectItem value="anntaylor" className="hover:bg-gray-700">
+                  Ann Taylor
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -214,10 +248,18 @@ const QAPortal = () => {
                 <SelectValue placeholder="Select Environment" />
               </SelectTrigger>
               <SelectContent className="bg-gray-800 border-gray-700 text-white">
-                <SelectItem value="dev" className="hover:bg-gray-700">Dev</SelectItem>
-                <SelectItem value="qa-1" className="hover:bg-gray-700">QA-1</SelectItem>
-                <SelectItem value="qa-2" className="hover:bg-gray-700">QA-2</SelectItem>
-                <SelectItem value="pre-prod" className="hover:bg-gray-700">Pre-Prod</SelectItem>
+                <SelectItem value="dev" className="hover:bg-gray-700">
+                  Dev
+                </SelectItem>
+                <SelectItem value="qa-1" className="hover:bg-gray-700">
+                  QA-1
+                </SelectItem>
+                <SelectItem value="qa-2" className="hover:bg-gray-700">
+                  QA-2
+                </SelectItem>
+                <SelectItem value="pre-prod" className="hover:bg-gray-700">
+                  Pre-Prod
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -249,8 +291,12 @@ const QAPortal = () => {
                       {suite.status}
                     </Badge>
                   </div>
-                  <CardTitle className="text-lg sm:text-xl text-white">{suite.title}</CardTitle>
-                  <CardDescription className="text-sm text-gray-400">{suite.description}</CardDescription>
+                  <CardTitle className="text-lg sm:text-xl text-white">
+                    {suite.title}
+                  </CardTitle>
+                  <CardDescription className="text-sm text-gray-400">
+                    {suite.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-0">
                   <div className="space-y-3 sm:space-y-4">
@@ -299,6 +345,7 @@ const QAPortal = () => {
           onClose={() => setOpen((prev) => !prev)}
           suiteName={testData?.testCases?.[0]?.testSuiteName ?? "Test Plan"}
           testData={testData?.testCases ?? []}
+          isCompleted={testData?.status === "STATUS_COMPLETED"}
           loading={loading}
           onRefresh={fetchTestCaseResults}
         />
