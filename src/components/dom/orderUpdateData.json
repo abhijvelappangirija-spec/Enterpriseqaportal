@@ -1,0 +1,114 @@
+
+{
+  "storeOrders": {
+    "title": "Store Orders",
+    "sections": {
+      "customerPickUp": {
+        "title": "Customer Pick-Up",
+        "status": "(All)",
+        "items": [
+          { "label": "Pending acceptance :", "value": 48, "color": "blue" },
+          { "label": "Pending pick :", "value": 3, "color": "default" },
+          { "label": "Pending Pickup", "value": 22, "color": "default" }
+        ]
+      },
+      "customerShipments": {
+        "title": "Customer Shipments",
+        "status": "(All)",
+        "items": [
+          { "label": "Pending acceptance :", "value": 278, "color": "blue" },
+          { "label": "Pending pick :", "value": 6, "color": "default" },
+          { "label": "Pending pack complete :", "value": 5, "color": "default" },
+          { "label": "Pending ship complete :", "value": 15, "color": "default" }
+        ]
+      },
+      "transfers": {
+        "title": "Transfers",
+        "status": "(All)",
+        "items": [
+          { "label": "Pending acceptance :", "value": 0, "color": "default" },
+          { "label": "Pending pick :", "value": 0, "color": "default" },
+          { "label": "Pending pack complete :", "value": 0, "color": "default" },
+          { "label": "Pending ship complete :", "value": 0, "color": "default" }
+        ]
+      },
+      "alerts": {
+        "title": "Alerts",
+        "status": "",
+        "items": []
+      }
+    }
+  },
+  "quickFilter": {
+    "orderNumber": "",
+    "referenceOrder": "",
+    "firstName": ""
+  },
+  "ordersList": {
+    "displayInfo": "Displaying 1 - 4 of 4 (0 selected)",
+    "orders": [
+      {
+        "priority": 4,
+        "orderNumber": "6590046395",
+        "referenceOrder": "7500019288",
+        "status": "Accepted",
+        "orderType": "Customer Order",
+        "deliveryType": "Ship from store",
+        "numberOfLines": 1,
+        "customerName": "test sth",
+        "created": "7/3/25 08:28 EDT",
+        "designatedServiceLevel": "",
+        "hasWarning": true
+      },
+      {
+        "priority": 2,
+        "orderNumber": "6590046396",
+        "referenceOrder": "7500019289",
+        "status": "Pending",
+        "orderType": "Customer Order",
+        "deliveryType": "Standard Shipping",
+        "numberOfLines": 3,
+        "customerName": "John Smith",
+        "created": "7/3/25 09:15 EDT",
+        "designatedServiceLevel": "Express",
+        "hasWarning": false
+      },
+      {
+        "priority": 1,
+        "orderNumber": "6590046397",
+        "referenceOrder": "7500019290",
+        "status": "Processing",
+        "orderType": "Return Order",
+        "deliveryType": "Store Pickup",
+        "numberOfLines": 2,
+        "customerName": "Sarah Johnson Williams",
+        "created": "7/3/25 10:42 EDT",
+        "designatedServiceLevel": "Standard",
+        "hasWarning": true
+      },
+      {
+        "priority": 3,
+        "orderNumber": "6590046398",
+        "referenceOrder": "7500019291",
+        "status": "Ready for Pickup",
+        "orderType": "Customer Order",
+        "deliveryType": "Curbside Pickup",
+        "numberOfLines": 5,
+        "customerName": "Michael Brown",
+        "created": "7/3/25 11:23 EDT",
+        "designatedServiceLevel": "Priority",
+        "hasWarning": false
+      }
+    ]
+  },
+  "actionButtons": [
+    "Accept / Print Pick List",
+    "Submit Pick",
+    "Pack Pullback/Transfer",
+    "Confirm Pickup",
+    "Pack Orders",
+    "More",
+    "Create Transfer",
+    "Resume Transfer"
+  ]
+}
