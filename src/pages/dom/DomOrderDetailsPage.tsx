@@ -70,8 +70,8 @@ const DomOrderDetailsPage = () => {
     };
 
     if (!orderData) fetchOrderDetails();
-    if (orderData && orderData.orderId) {
-      allocateOrder(orderData.orderId);
+    if (orderData && orderData?.orderId) {
+      allocateOrder(orderData?.orderId ?? "");
     }
   }, [orderData, orderNumber]);
 
