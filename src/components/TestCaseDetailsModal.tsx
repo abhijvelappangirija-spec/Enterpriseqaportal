@@ -47,8 +47,8 @@ const TestCaseDetailsModal = ({
 
   const testSteps = testCaseSteps.content;
 
-  console.log("### testSteps", testSteps);
-  console.log("### testCaseResult", testCaseResult);
+  // console.log("### testSteps", testSteps);
+  // console.log("### testCaseResult", testCaseResult);
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -121,7 +121,7 @@ const TestCaseDetailsModal = ({
         onRefresh(testCaseResult.id, testCaseName);
       }
 
-      console.log("Refreshing test case data...");
+      // console.log("Refreshing test case data...");
     } finally {
       setIsRefreshing(false);
     }

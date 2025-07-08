@@ -87,7 +87,7 @@ const QAPortal = () => {
   const [suites, setSuites] = useState(testSuites);
 
   const handleTriggerTest = async (key: string) => {
-    console.log(`Triggering ${key}`);
+    // console.log(`Triggering ${key}`);
 
     // Only the regression test suite has actual functionality
     if (key !== "e2e-test-suite") {
@@ -133,7 +133,7 @@ const QAPortal = () => {
       const data = await response.json();
 
       if (response.ok) {
-        console.log("Success:", data);
+        // console.log("Success:", data);
         const runId = data.id;
         if (sessionStorage.getItem("runId")) {
           sessionStorage.removeItem("runId");
@@ -187,7 +187,7 @@ const QAPortal = () => {
     }
   }, [open]);
 
-  console.log("# Data fetched:", testData);
+  // console.log("# Data fetched:", testData);
 
   return (
     <div className="min-h-screen bg-gray-950">

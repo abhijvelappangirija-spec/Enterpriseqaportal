@@ -22,26 +22,47 @@ import orderUpdateData from "./orderUpdateData.json";
 import { buildPayload } from "./helper";
 
 export const DomOrderUpdate = (props) => {
-  const payload = buildPayload(props.orderData, props.allocateOrderData?.allocations?.[0]);
+  const payload = buildPayload(
+    props.orderData,
+    props.allocateOrderData?.allocations?.[0]
+  );
   console.log("#### Payload for Order Update:", payload);
   const searchParams = new URLSearchParams(window.location.search);
   const orderNumber =
     searchParams?.get("orderNumber") ?? sessionStorage.getItem("orderNumber");
   const [showModal, setShowModal] = useState(false);
-  const placedOrder = {
-    priority: 1,
-    orderNumber: orderNumber,
-    referenceOrder: "75000132323",
-    status: "Accepted",
-    orderType: "Customer Order",
-    deliveryType: "Ship from store",
-    numberOfLines: 1,
-    customerName: "test sth",
-    created: props?.orderData?.orderDate ?? new Date().toLocaleDateString(),
-    designatedServiceLevel: "Priority",
-    hasWarning: true,
-  };
+  const [displayButton, setDisplayButton] = useState(false);
+
   const ordersCount = orderUpdateData.ordersList.orders.length + 1;
+
+  const placedOrder = React.useMemo(
+    () => ({
+      priority: 1,
+      orderNumber: orderNumber,
+      referenceOrder: "75000132323",
+      status: "Accepted",
+      orderType: "Customer Order",
+      deliveryType: "Ship from store",
+      numberOfLines: 1,
+      customerName:
+        props?.orderData?.customer?.name?.first &&
+        props?.orderData?.customer?.name?.last
+          ? props.orderData.customer.name.first +
+            " " +
+            props.orderData.customer.name.last
+          : "John Doe",
+      created: props?.orderData?.orderDate ?? new Date().toLocaleDateString(),
+      designatedServiceLevel: "Priority",
+      hasWarning: true,
+    }),
+    [
+      orderNumber,
+      props?.orderData?.customer?.name?.first,
+      props?.orderData?.customer?.name?.last,
+      props?.orderData?.orderDate,
+    ]
+  );
+
   const [data, setData] = useState({
     ...orderUpdateData,
     ordersList: {
@@ -51,8 +72,14 @@ export const DomOrderUpdate = (props) => {
   });
 
   useEffect(() => {
-
-  }, []);
+    setData({
+      ...orderUpdateData,
+      ordersList: {
+        ...orderUpdateData.ordersList,
+        orders: [placedOrder, ...orderUpdateData.ordersList.orders],
+      },
+    });
+  }, [placedOrder]);
 
   const getSectionIcon = (title: string) => {
     switch (title) {
@@ -66,6 +93,37 @@ export const DomOrderUpdate = (props) => {
         return <Bell className="w-4 h-4" />;
       default:
         return null;
+    }
+  };
+
+  const handleSubmit = async (payload) => {
+    console.log("Submitting payload:", payload);
+    try {
+      const response = await fetch(
+        "https://end-to-end-validation.vercel.app/api/CreateStoreOrDCShipment",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setDisplayButton(true);
+      console.log("###### Response data:", data);
+      return data;
+    } catch (error) {
+      console.error("Error creating shipment:", error);
+      console.error("Shipment might have already shipped");
+      throw error;
+    } finally {
+      setShowModal(false);
     }
   };
 
@@ -376,6 +434,16 @@ export const DomOrderUpdate = (props) => {
 
         {/* Action Buttons - Fixed at bottom, no horizontal scroll */}
         <div className="bg-gray-100 px-4 py-4 border-t border-gray-200 flex-shrink-0">
+          {displayButton && (
+            <div>
+              <a
+                href={`/dom/order-details?orderNumber=${orderNumber}`}
+                className="inline-block px-4 py-2 my-4 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+              >
+                Go to Order Details
+              </a>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {data.actionButtons.map((buttonText, index) => (
               <Button
@@ -418,7 +486,10 @@ export const DomOrderUpdate = (props) => {
                   Cancel
                 </Button>
                 <Button
-                  onClick={() => setShowModal(false)}
+                  onClick={() => {
+                    setShowModal(false);
+                    handleSubmit(payload);
+                  }}
                   className="bg-blue-500 hover:bg-blue-600 text-white text-sm"
                 >
                   Confirm

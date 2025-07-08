@@ -57,7 +57,7 @@ const EditProject = () => {
 
   const handleProjectUpdate = (updatedProject: Omit<Project, "id" | "createdAt">) => {
     // In real app, this would update the project in Supabase
-    console.log("Updating project:", updatedProject);
+    // console.log("Updating project:", updatedProject);
     
     toast({
       title: "Success!",

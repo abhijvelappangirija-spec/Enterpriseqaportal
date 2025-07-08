@@ -59,7 +59,7 @@ export const ExecutionDrawer: React.FC<ExecutionDrawerProps> = ({
       if (isCompleted) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
-        console.log("Test completed — stopping interval");
+        // console.log("Test completed — stopping interval");
       } else {
         onRefresh();
       }
@@ -68,7 +68,7 @@ export const ExecutionDrawer: React.FC<ExecutionDrawerProps> = ({
     if (isCompleted) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
-      console.log("Test completed — stopping interval");
+      // console.log("Test completed — stopping interval");
     }
   
     return () => clearInterval(intervalRef.current);

@@ -61,7 +61,7 @@ const TestSuiteDetails = () => {
     )
       .then((res) => res.json())
       .then((data) => {
-        console.log("Fetched test data:", data);
+        // console.log("Fetched test data:", data);
         const result = transformTestCaseResults(data.testCases);
         setIsTestsCompleted(data.status === "STATUS_COMPLETED");
         setSuiteName(data?.testCases?.[0]?.testSuiteName ?? "Test Plan");
@@ -141,7 +141,7 @@ const TestSuiteDetails = () => {
   };
 
   const handleExport = () => {
-    console.log("Exporting test results...");
+    // console.log("Exporting test results...");
     alert(
       "Export functionality is not implemented yet. It will be available soon."
     );
@@ -183,17 +183,17 @@ const TestSuiteDetails = () => {
     testCaseResultId: string,
     testcase: string
   ) => {
-    console.log("Selected Test Case:", runId, testCaseResultId);
+    // console.log("Selected Test Case:", runId, testCaseResultId);
     try {
       setIsRefreshing(true);
       const stepsUrl = `https://gcs-vercel-api.vercel.app/api/fetchTestCaseStepResults?executionId=${runId}&testCaseResultId=${testCaseResultId}`;
       const detailsUrl = `https://gcs-vercel-api.vercel.app/api/fetchTestCaseDetails?executionId=${runId}&testCaseResultId=${testCaseResultId}`;
       await fetchData(detailsUrl, (data) => {
-        console.log("Test Case Details:", data);
+        // console.log("Test Case Details:", data);
         setTestCaseResult(data);
       });
       await fetchData(stepsUrl, (data) => {
-        console.log("Response Data:", data);
+        // console.log("Response Data:", data);
         setTestSteps(data);
         setSelectedTestCase({ runId, testCaseResultId, testcase });
       });
@@ -213,17 +213,17 @@ const TestSuiteDetails = () => {
     testCaseResultId: string,
     testcase: string
   ) => {
-    console.log("Refreshing modal data...");
+    // console.log("Refreshing modal data...");
     try {
       setIsRefreshing(true);
       const stepsUrl = `https://gcs-vercel-api.vercel.app/api/fetchTestCaseStepResults?executionId=${runId}&testCaseResultId=${testCaseResultId}`;
       const detailsUrl = `https://gcs-vercel-api.vercel.app/api/fetchTestCaseDetails?executionId=${runId}&testCaseResultId=${testCaseResultId}`;
       await fetchData(detailsUrl, (data) => {
-        console.log("Test Case Details:", data);
+        // console.log("Test Case Details:", data);
         setTestCaseResult(data);
       });
       await fetchData(stepsUrl, (data) => {
-        console.log("Response Data:", data);
+        // console.log("Response Data:", data);
         setTestSteps(data);
         setSelectedTestCase({ runId, testCaseResultId, testcase });
       });
@@ -247,7 +247,7 @@ useEffect(() => {
     if (isTestsCompleted) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
-      console.log("Test completed — stopping interval");
+      // console.log("Test completed — stopping interval");
     } else {
       fetchTestCaseResults();
     }
@@ -256,7 +256,7 @@ useEffect(() => {
   if (isTestsCompleted) {
     clearInterval(intervalRef.current);
     intervalRef.current = null;
-    console.log("Test completed — stopping interval");
+    // console.log("Test completed — stopping interval");
   }
 
   return () => clearInterval(intervalRef.current);

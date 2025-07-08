@@ -36,10 +36,10 @@ const OrderUpdatePage = () => {
         }
 
         const result = await response.json();
-        console.log("Order allocation response:", result);
+        // console.log("Order allocation response:", result);
         setAllocateOrderData(result);
       } catch (error) {
-        console.error("Failed to allocate order:", error);
+        // console.error("Failed to allocate order:", error);
       } finally {
         setIsLoading(false);
       }
@@ -58,7 +58,7 @@ const OrderUpdatePage = () => {
         }
 
         const data = await response.json();
-        console.log("Fetched Order Data:", data);
+        // console.log("Fetched Order Data:", data);
         setOrderData(data);
       } catch (error) {
         console.error("Failed to fetch order details:", error);

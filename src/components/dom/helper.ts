@@ -60,7 +60,7 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
             inProcess: {
                 count: 1,
                 details: {
-                    status: orderData?.type ?? "CREATED",
+                    status: orderData?.statusCode ?? "CREATED",
                     facility: orderData?.locationNum ?? "3259",
                     projectedShipment: input?.shipInfo[0]?.estimatedShipDate ?? formattedDate,
                     eta: input?.shipInfo[0]?.estimatedShipDate ?? formattedDate,
@@ -90,8 +90,11 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
 
 
 export const buildPayload = (data: any, allocateOrderData: any) => {
-    console.log("# Building payload with data:", data);
-    console.log("# allocateOrderData", allocateOrderData);
+    // console.log("# Building payload with data:", data);
+    // console.log("# allocateOrderData", allocateOrderData);
+
+    const random9Digit = Math.floor(100000000 + Math.random() * 900000000);
+
     return {
         shipmentNum: allocateOrderData?.allocationId ?? "", // Shipment #
         allocationId: allocateOrderData?.allocationId ?? "", // allocation #
@@ -100,11 +103,11 @@ export const buildPayload = (data: any, allocateOrderData: any) => {
         shipDate: allocateOrderData?.shipDate ?? "",
         totalCartons: "1",
         shipToAddress: allocateOrderData?.shipToAddress ?? "",
-        recipient: allocateOrderData?.recipient  ?? "",
+        recipient: allocateOrderData?.recipient ?? "",
         cartons: [
             {
                 shipmentMethod: null,
-                cartonNum: "{{carton_num}}",
+                cartonNum: random9Digit.toString(),
                 trackingNumber: null,
                 estimatedShipDate: allocateOrderData?.shipDate ?? "",
                 items: [
