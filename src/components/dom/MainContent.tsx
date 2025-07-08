@@ -1,10 +1,9 @@
-
-import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import React, { useState } from "react";
+import { Search } from "lucide-react";
 
 export const MainContent = () => {
-  const [orderNumber, setOrderNumber] = useState('');
-  const [searchField, setSearchField] = useState('');
+  const [orderNumber, setOrderNumber] = useState("");
+  const [searchField, setSearchField] = useState("");
 
   return (
     <div className="flex-1 p-8 bg-gray-50">
@@ -22,19 +21,23 @@ export const MainContent = () => {
           <div className="space-y-4">
             <div className="relative">
               <input
+                data-test-id="order-number-input"
                 type="text"
                 placeholder="order number"
                 value={orderNumber}
                 onChange={(e) => {
-                    setOrderNumber(e.target.value);
+                  setOrderNumber(e.target.value);
                 }}
                 className="w-full px-3 py-2 border border-gray-300 rounded text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500"
               />
               <button className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                <Search className="w-4 h-4" onClick={ () => {
-                    sessionStorage.setItem('orderNumber', orderNumber);
+                <Search
+                  className="w-4 h-4"
+                  onClick={() => {
+                    sessionStorage.setItem("orderNumber", orderNumber);
                     window.location.href = `/dom/order-details?orderNumber=${orderNumber}`;
-                }}/>
+                  }}
+                />
               </button>
             </div>
 

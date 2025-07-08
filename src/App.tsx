@@ -13,6 +13,9 @@ import LoginPage from "./pages/LoginPage";
 import DomDashboard from "./pages/dom/DomDashboard";
 import DomOrderDetailsPage from "./pages/dom/DomOrderDetailsPage";
 import DomOrderUpdatePage from "./pages/dom/DomOrderUpdatePage";
+import PosStores from "./pages/pos/PosStores";
+import PosTransactions from "./pages/pos/PosTransactions";
+import PosResults from "./pages/pos/PosResults";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +48,9 @@ const App = () => {
               element={<DomOrderDetailsPage />}
             />
             <Route path="/dom/order-update" element={<DomOrderUpdatePage />} />
+            <Route path="/pos/dashboard/stores" element={<PosStores />} />
+            <Route path="/pos/dashboard/transactions" element={<PosTransactions />} />
+            <Route path="/pos/dashboard/results" element={<PosResults />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

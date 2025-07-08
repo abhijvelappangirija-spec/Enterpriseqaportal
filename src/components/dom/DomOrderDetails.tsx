@@ -187,7 +187,10 @@ export const DomOrderDetails = (props) => {
 
           <div>
             <a
-              href={`/dom/order-update?orderNumber=${orderNumber}&orderId=${props?.domOrderData?.orderId ?? ""}`}
+              data-test-id="order-update-link"
+              href={`/dom/order-update?orderNumber=${orderNumber}&orderId=${
+                props?.domOrderData?.orderId ?? ""
+              }`}
               className="inline-block px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
             >
               Go to Order Update

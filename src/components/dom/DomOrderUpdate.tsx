@@ -31,7 +31,7 @@ export const DomOrderUpdate = (props) => {
   const orderNumber =
     searchParams?.get("orderNumber") ?? sessionStorage.getItem("orderNumber");
   const [showModal, setShowModal] = useState(false);
-  const [displayButton, setDisplayButton] = useState(false);
+  const [displayButton, setDisplayButton] = useState(true);
 
   const ordersCount = orderUpdateData.ordersList.orders.length + 1;
 
@@ -115,8 +115,6 @@ export const DomOrderUpdate = (props) => {
       }
 
       const data = await response.json();
-      setDisplayButton(true);
-      console.log("###### Response data:", data);
       return data;
     } catch (error) {
       console.error("Error creating shipment:", error);
@@ -437,6 +435,7 @@ export const DomOrderUpdate = (props) => {
           {displayButton && (
             <div>
               <a
+                data-test-id="order-details-link"
                 href={`/dom/order-details?orderNumber=${orderNumber}`}
                 className="inline-block px-4 py-2 my-4 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
               >
@@ -486,6 +485,7 @@ export const DomOrderUpdate = (props) => {
                   Cancel
                 </Button>
                 <Button
+                  data-test-id="confirm-order-update-button"
                   onClick={() => {
                     setShowModal(false);
                     handleSubmit(payload);
