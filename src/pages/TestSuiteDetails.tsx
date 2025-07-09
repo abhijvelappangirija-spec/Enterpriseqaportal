@@ -240,27 +240,27 @@ const TestSuiteDetails = () => {
     month: "long",
     day: "numeric",
   });
-const intervalRef = useRef(null);
+  const intervalRef = useRef(null);
 
-useEffect(() => {
-  intervalRef.current = setInterval(() => {
+  useEffect(() => {
+    intervalRef.current = setInterval(() => {
+      if (isTestsCompleted) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+        // console.log("Test completed — stopping interval");
+      } else {
+        fetchTestCaseResults();
+      }
+    }, 30000);
+
     if (isTestsCompleted) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
       // console.log("Test completed — stopping interval");
-    } else {
-      fetchTestCaseResults();
     }
-  }, 30000);
 
-  if (isTestsCompleted) {
-    clearInterval(intervalRef.current);
-    intervalRef.current = null;
-    // console.log("Test completed — stopping interval");
-  }
-
-  return () => clearInterval(intervalRef.current);
-}, [fetchTestCaseResults, isTestsCompleted]); 
+    return () => clearInterval(intervalRef.current);
+  }, [fetchTestCaseResults, isTestsCompleted]);
 
   return (
     <>
@@ -398,8 +398,15 @@ useEffect(() => {
                     filteredData?.map((test) => (
                       <TableRow
                         key={test.id}
-                        className="border-gray-700 hover:bg-gray-800/50 cursor-pointer"
+                        className={
+                          "border-gray-700 hover:bg-gray-800/50 cursor-pointer" +
+                          " " +
+                          (test?.result === "QUEUED"
+                            ? "cursor-not-allowed"
+                            : "")
+                        }
                         onClick={() =>
+                          test?.result !== "QUEUED" &&
                           handleTestCaseClick(
                             runId,
                             test?.testCaseResultId,

@@ -8,8 +8,6 @@ import TestResults from "./pages/TestResults";
 import TestDataGeneration from "./pages/TestDataGeneration";
 import TestSuiteDetails from "./pages/TestSuiteDetails";
 import NotFound from "./pages/NotFound";
-import { useState, useEffect } from "react";
-import LoginPage from "./pages/LoginPage";
 import DomDashboard from "./pages/dom/DomDashboard";
 import DomOrderDetailsPage from "./pages/dom/DomOrderDetailsPage";
 import DomOrderUpdatePage from "./pages/dom/DomOrderUpdatePage";
@@ -20,16 +18,18 @@ import PosResults from "./pages/pos/PosResults";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const [authenticated, setAuthenticated] = useState(false);
+  // Removed authentication logic for simplicity
+  // Uncomment the following lines if you want to reintroduce authentication
 
-  useEffect(() => {
-    const isAuth = sessionStorage.getItem("authenticated") === "true";
-    setAuthenticated(isAuth);
-  }, []);
-
-  if (!authenticated) {
-    return <LoginPage onSuccess={() => setAuthenticated(true)} />;
-  }
+  // const [authenticated, setAuthenticated] = useState(false);
+  // useEffect(() => {
+  //   const isAuth = sessionStorage.getItem("authenticated") === "true";
+  //   setAuthenticated(isAuth);
+  // }, []);
+  
+  // if (!authenticated) {
+  //   return <LoginPage onSuccess={() => setAuthenticated(true)} />;
+  // }
 
   return (
     <QueryClientProvider client={queryClient}>

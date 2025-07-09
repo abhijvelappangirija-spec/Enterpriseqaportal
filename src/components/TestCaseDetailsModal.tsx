@@ -20,9 +20,12 @@ import {
   Clock,
   Calendar,
   RefreshCw,
+  Play,
 } from "lucide-react";
 import TestStepsPieChart from "./TestStepsPieChart.tsx";
 import CenteredLoader from "./CenteredLoader";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.tsx";
+import VideoModal from "./VideoModal.tsx";
 
 interface TestCaseDetailsModalProps {
   isOpen: boolean;
@@ -49,6 +52,14 @@ const TestCaseDetailsModal = ({
 
   // console.log("### testSteps", testSteps);
   // console.log("### testCaseResult", testCaseResult);
+  const videoUrl = {
+    "CC BOPIS Checkout": "/videos/CC_BOPIS_Checkout.mp4",
+    "CC STH Checkout": "/videos/CC_STH_Checkout.mp4",
+    "TS_E2E_001": "/videos/TS_E2E_001.mp4",
+    "TS_E2E_002": "/videos/TS_E2E_002.mp4",
+    "TS_E2E_003": "/videos/TS_E2E_003.mp4",
+    "TS_E2E_005": "/videos/TS_E2E_005.mp4",
+  }
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -127,20 +138,47 @@ const TestCaseDetailsModal = ({
     }
   };
 
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+
+  const handleVideoClick = () => {
+    setIsVideoModalOpen(true);
+  };
+
+  const handleVideoModalClose = () => {
+    setIsVideoModalOpen(false);
+  };
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col bg-gray-900 border-gray-700 text-white">
           <DialogHeader className="pb-4 border-b border-gray-700">
             <DialogTitle className="text-xl font-bold text-white flex items-center justify-between pr-8">
-              <span className="truncate mr-4">{testCaseName}</span>
+              <div className="flex items-center space-x-3 flex-1 min-w-0">
+                <span className="truncate">{testCaseName}</span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleVideoClick}
+                      className="p-1 h-auto text-blue-400 hover:text-blue-300 hover:bg-blue-400/10"
+                    >
+                      <Play className="w-5 h-5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="max-w-xs font-medium text-black">
+                    <p>Click to view the result video</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
               <div className="flex items-center space-x-3 flex-shrink-0 text-black">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={handleRefresh}
                   disabled={isRefreshing}
-                  className="border-gray-600 hover:bg-gray-800"
+                  className="border-gray-600 hover:bg-gray-500"
                 >
                   <RefreshCw
                     className={`w-4 h-4 mr-2 ${
@@ -306,6 +344,13 @@ const TestCaseDetailsModal = ({
         </DialogContent>
       </Dialog>
 
+      {/* Video Modal */}
+      <VideoModal
+        isOpen={isVideoModalOpen}
+        onClose={handleVideoModalClose}
+        videoUrl={videoUrl?.[testCaseName] ?? ""}
+        testCaseName={testCaseName}
+      />
       {isRefreshing && (
         <CenteredLoader message="Refreshing test case data..." />
       )}
