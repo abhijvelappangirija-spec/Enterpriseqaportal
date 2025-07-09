@@ -401,12 +401,12 @@ const TestSuiteDetails = () => {
                         className={
                           "border-gray-700 hover:bg-gray-800/50 cursor-pointer" +
                           " " +
-                          (test?.result === "QUEUED"
+                          ((test?.result === "QUEUED" || test?.result === "STOPPED")
                             ? "cursor-not-allowed"
                             : "")
                         }
                         onClick={() =>
-                          test?.result !== "QUEUED" &&
+                          !(test?.result === "QUEUED" || test?.result === "STOPPED") &&
                           handleTestCaseClick(
                             runId,
                             test?.testCaseResultId,
