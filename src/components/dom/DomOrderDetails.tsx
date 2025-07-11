@@ -159,7 +159,7 @@ export const DomOrderDetails = (props) => {
                     <span>ORDERED</span>
                     <span>ALLOCATED</span>
                     <span>RELEASED</span>
-                    <span>SHIPPED</span>
+                    <span>{props?.domOrderData?.statusCode === "ORDER_PICKED_UP" ? "PICKED-UP" :"SHIPPED"}</span>
                   </div>
 
                   {/* Order Summary */}

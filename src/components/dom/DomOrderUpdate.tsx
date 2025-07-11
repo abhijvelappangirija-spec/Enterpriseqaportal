@@ -32,6 +32,9 @@ export const DomOrderUpdate = (props) => {
     searchParams?.get("orderNumber") ?? sessionStorage.getItem("orderNumber");
   const [showModal, setShowModal] = useState(false);
   const [displayButton, setDisplayButton] = useState(true);
+  const isBopis =
+    props.allocateOrderData?.allocations?.[0]?.shipMethod === "BOPIS";
+  // console.log("#### isBopis:", isBopis);
 
   const ordersCount = orderUpdateData.ordersList.orders.length + 1;
 
@@ -97,8 +100,28 @@ export const DomOrderUpdate = (props) => {
   };
 
   const handleSubmit = async (payload) => {
-    console.log("Submitting payload:", payload);
+    // console.log("Submitting payload:", payload);
+    const bopisPayloadRemove = ["shipToAddress", "totalCartons", "shipDate"];
+    const bopisPayload = isBopis
+      ? Object.fromEntries(
+          Object.entries(payload)
+            .filter(([key]) => !bopisPayloadRemove.includes(key))
+            .map(([key, value]) => {
+              if (
+                key === "cartons" &&
+                Array.isArray(value) &&
+                value.length > 0
+              ) {
+                value[0] = { ...value[0], shipmentMethod: "PICKUP" };
+              }
+              return [key, value];
+            })
+        )
+      : null;
+    // console.log("### BOPIS Payload:", bopisPayload);
     try {
+      const now = new Date();
+      const isoString = now.toISOString().split("Z")[0];
       const response = await fetch(
         "https://end-to-end-validation.vercel.app/api/CreateStoreOrDCShipment",
         {
@@ -106,7 +129,9 @@ export const DomOrderUpdate = (props) => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(payload),
+          body: !isBopis
+            ? JSON.stringify(payload)
+            : JSON.stringify(bopisPayload),
         }
       );
 
@@ -115,7 +140,35 @@ export const DomOrderUpdate = (props) => {
       }
 
       const data = await response.json();
-      return data;
+      const responsePickedUp = await fetch(
+        "https://end-to-end-validation.vercel.app/api/shipmentPickedUp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            allocationId: data?.shipmentNum ?? "",
+            shipmentNum: data?.shipmentNum ?? "",
+            trackingDetails: [
+              {
+                event: "Picked Up",
+                eventId: null,
+                timestamp: isoString,
+                shipmentCarrier: null,
+                location: "3173",
+              },
+            ],
+          }),
+        }
+      );
+
+      if (!responsePickedUp.ok) {
+        throw new Error(`HTTP error! status: ${responsePickedUp.status}`);
+      }
+
+      const pickedUpData = await responsePickedUp.json();
+      return pickedUpData;
     } catch (error) {
       console.error("Error creating shipment:", error);
       console.error("Shipment might have already shipped");

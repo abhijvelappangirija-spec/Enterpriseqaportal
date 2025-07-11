@@ -49,8 +49,8 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
         orderProgress: {
             ordered: true,
             allocated: true,
-            released: input?.statusCode === "ORDER_SHIPPED" ? true : false,
-            shipped: input?.statusCode === "ORDER_SHIPPED" ? true : false,
+            released: input?.statusCode === "ORDER_SHIPPED" || input?.statusCode === "ORDER_PICKED_UP" ? true : false,
+            shipped: input?.statusCode === "ORDER_SHIPPED" || input?.statusCode === "ORDER_PICKED_UP" ? true : false,
         },
         shipments: {
             completed: {
@@ -60,7 +60,7 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
             inProcess: {
                 count: 1,
                 details: {
-                    status: orderData?.statusCode ?? "CREATED",
+                    status: input?.statusCode ?? "CREATED",
                     facility: orderData?.locationNum ?? "3259",
                     projectedShipment: input?.shipInfo[0]?.estimatedShipDate ?? formattedDate,
                     eta: input?.shipInfo[0]?.estimatedShipDate ?? formattedDate,
