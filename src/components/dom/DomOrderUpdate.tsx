@@ -22,19 +22,11 @@ import orderUpdateData from "./orderUpdateData.json";
 import { buildPayload } from "./helper";
 
 export const DomOrderUpdate = (props) => {
-  const payload = buildPayload(
-    props.orderData,
-    props.allocateOrderData?.allocations?.[0]
-  );
-  console.log("#### Payload for Order Update:", payload);
   const searchParams = new URLSearchParams(window.location.search);
   const orderNumber =
     searchParams?.get("orderNumber") ?? sessionStorage.getItem("orderNumber");
   const [showModal, setShowModal] = useState(false);
   const [displayButton, setDisplayButton] = useState(true);
-  const isBopis =
-    props.allocateOrderData?.allocations?.[0]?.shipMethod === "BOPIS";
-  // console.log("#### isBopis:", isBopis);
 
   const ordersCount = orderUpdateData.ordersList.orders.length + 1;
 
@@ -99,82 +91,94 @@ export const DomOrderUpdate = (props) => {
     }
   };
 
-  const handleSubmit = async (payload) => {
+  const handleSubmit = async () => {
     // console.log("Submitting payload:", payload);
-    const bopisPayloadRemove = ["shipToAddress", "totalCartons", "shipDate"];
-    const bopisPayload = isBopis
-      ? Object.fromEntries(
-          Object.entries(payload)
-            .filter(([key]) => !bopisPayloadRemove.includes(key))
-            .map(([key, value]) => {
-              if (
-                key === "cartons" &&
-                Array.isArray(value) &&
-                value.length > 0
-              ) {
-                value[0] = { ...value[0], shipmentMethod: "PICKUP" };
-              }
-              return [key, value];
-            })
-        )
-      : null;
-    // console.log("### BOPIS Payload:", bopisPayload);
+    const allocationLength = props.allocateOrderData?.allocations?.length ?? 0;
+    const results = [];
     try {
-      const now = new Date();
-      const isoString = now.toISOString().split("Z")[0];
-      const response = await fetch(
-        "https://end-to-end-validation.vercel.app/api/CreateStoreOrDCShipment",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: !isBopis
-            ? JSON.stringify(payload)
-            : JSON.stringify(bopisPayload),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const responsePickedUp = await fetch(
-        "https://end-to-end-validation.vercel.app/api/shipmentPickedUp",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            allocationId: data?.shipmentNum ?? "",
-            shipmentNum: data?.shipmentNum ?? "",
-            trackingDetails: [
-              {
-                event: "Picked Up",
-                eventId: null,
-                timestamp: isoString,
-                shipmentCarrier: null,
-                location: "3173",
+      for (let i = 0; i < allocationLength; i++) {
+        const isBopis =
+          props.allocateOrderData?.allocations?.[i]?.shipMethod === "BOPIS";
+        const payload = buildPayload(
+          props.orderData,
+          props.allocateOrderData?.allocations?.[i],
+          isBopis
+        );
+        const bopisPayloadRemove = [
+          "shipToAddress",
+          "totalCartons",
+          "shipDate",
+        ];
+        const bopisPayload = isBopis
+          ? Object.fromEntries(
+              Object.entries(payload).filter(
+                ([key]) => !bopisPayloadRemove.includes(key)
+              )
+            )
+          : null;
+        // console.log("### BOPIS Payload:", bopisPayload);
+        try {
+          const now = new Date();
+          const isoString = now.toISOString().split("Z")[0];
+          const response = await fetch(
+            "https://end-to-end-validation.vercel.app/api/CreateStoreOrDCShipment",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
               },
-            ],
-          }),
+              body: !isBopis
+                ? JSON.stringify(payload)
+                : JSON.stringify(bopisPayload),
+            }
+          );
+
+          if (!response.ok) {
+            console.error(`HTTP error! status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const responsePickedUp = await fetch(
+            "https://end-to-end-validation.vercel.app/api/shipmentPickedUp",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                allocationId: data?.shipmentNum ?? "",
+                shipmentNum: data?.shipmentNum ?? "",
+                trackingDetails: [
+                  {
+                    event: "Picked Up",
+                    eventId: null,
+                    timestamp: isoString,
+                    shipmentCarrier: null,
+                    location: "3173",
+                  },
+                ],
+              }),
+            }
+          );
+
+          if (!responsePickedUp.ok) {
+            console.error(`HTTP error! status: ${responsePickedUp.status}`);
+          }
+
+          const pickedUpData = await responsePickedUp.json();
+          results.push(pickedUpData);
+        } catch (error) {
+          console.error("Error creating shipment:", error);
+          console.error("Shipment might have already shipped");
+        } finally {
+          setShowModal(false);
         }
-      );
-
-      if (!responsePickedUp.ok) {
-        throw new Error(`HTTP error! status: ${responsePickedUp.status}`);
       }
-
-      const pickedUpData = await responsePickedUp.json();
-      return pickedUpData;
+      return results;
     } catch (error) {
-      console.error("Error creating shipment:", error);
-      console.error("Shipment might have already shipped");
-      throw error;
-    } finally {
+      console.error("Error in handleSubmit:", error);
       setShowModal(false);
+      return;
     }
   };
 
@@ -541,7 +545,7 @@ export const DomOrderUpdate = (props) => {
                   data-test-id="confirm-order-update-button"
                   onClick={() => {
                     setShowModal(false);
-                    handleSubmit(payload);
+                    handleSubmit();
                   }}
                   className="bg-blue-500 hover:bg-blue-600 text-white text-sm"
                 >

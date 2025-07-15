@@ -89,11 +89,16 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
 }
 
 
-export const buildPayload = (data: any, allocateOrderData: any) => {
+export const buildPayload = (data: any, allocateOrderData: any, isBopis?: boolean) => {
     // console.log("# Building payload with data:", data);
     // console.log("# allocateOrderData", allocateOrderData);
 
-    const random9Digit = Math.floor(100000000 + Math.random() * 900000000);
+    const cartonItems = allocateOrderData?.items?.map((item: any, index) => ({
+        lineItemId: (index + 1).toString(),
+        sku: item?.sku ?? "",
+        orderedQuantity: "1",
+        shippedQuantity: "1"
+    })) ?? [];
 
     return {
         shipmentNum: allocateOrderData?.allocationId ?? "", // Shipment #
@@ -106,19 +111,12 @@ export const buildPayload = (data: any, allocateOrderData: any) => {
         recipient: allocateOrderData?.recipient ?? "",
         cartons: [
             {
-                shipmentMethod: null,
-                cartonNum: random9Digit.toString(),
+                shipmentMethod: isBopis ? "PICKUP" : null,
+                cartonNum: Math.floor(100000000 + Math.random() * 900000000).toString(),
                 trackingNumber: null,
                 estimatedShipDate: allocateOrderData?.shipDate ?? "",
-                items: [
-                    {
-                        lineItemId: "1",
-                        sku: allocateOrderData?.items?.[0]?.sku ?? "", // SKU
-                        orderedQuantity: "1",
-                        shippedQuantity: "1"
-                    }
-                ]
+                items: cartonItems,
             }
-        ]
+        ],
     };
 }

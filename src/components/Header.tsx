@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm" }) => {
                 <Menu className="h-6 w-6" />
               )}
             </button>
-            <span className="text-xl font-semibold text-white hidden sm:block">Knitwell AMX</span>
+            <span className="text-sm font-semibold text-white hidden sm:block">Knitwell QA enterprise Dashboard</span>
               {selectedBrand && brandLogos[selectedBrand] && (
               <img
                 src={brandLogos[selectedBrand]}

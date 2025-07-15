@@ -90,7 +90,7 @@ export const DomOrderDetails = (props) => {
             </div>
             <div className="p-4">
               {orderedItems.map((item, index) => (
-                <div key={index} className="space-y-2">
+                <div key={index} className="space-y-4 mb-6 border-t-2 border-gray-200 pt-4">
                   <div className="flex justify-between">
                     <div className="font-semibold">{item.name}</div>
                     <div className="text-sm">SKU: {item.sku}</div>
@@ -159,29 +159,32 @@ export const DomOrderDetails = (props) => {
                     <span>ORDERED</span>
                     <span>ALLOCATED</span>
                     <span>RELEASED</span>
-                    <span>{props?.domOrderData?.statusCode === "ORDER_PICKED_UP" ? "PICKED-UP" :"SHIPPED"}</span>
-                  </div>
-
-                  {/* Order Summary */}
-                  <div className="text-right text-sm space-y-1 mt-4">
-                    <div className="flex justify-end space-x-8">
-                      <span>Subtotal</span>
-                      <span>-</span>
-                      <span>{orderSummary.subtotal}</span>
-                    </div>
-                    <div className="flex justify-end space-x-8">
-                      <span>Discount</span>
-                      <span>-</span>
-                      <span>{orderSummary.discount}</span>
-                    </div>
-                    <div className="flex justify-end space-x-8 font-semibold">
-                      <span>Total (with original Fee Total)</span>
-                      <span>-</span>
-                      <span>{orderSummary.total}</span>
-                    </div>
+                    <span>
+                      {props?.domOrderData?.statusCode === "ORDER_PICKED_UP"
+                        ? "PICKED-UP"
+                        : "SHIPPED"}
+                    </span>
                   </div>
                 </div>
               ))}
+              {/* Order Summary */}
+              <div className="text-right text-sm space-y-1 mt-4">
+                <div className="flex justify-end space-x-8">
+                  <span>Subtotal</span>
+                  <span>-</span>
+                  <span>{orderSummary.subtotal}</span>
+                </div>
+                <div className="flex justify-end space-x-8">
+                  <span>Discount</span>
+                  <span>-</span>
+                  <span>{orderSummary.discount}</span>
+                </div>
+                <div className="flex justify-end space-x-8 font-semibold">
+                  <span>Total (with original Fee Total)</span>
+                  <span>-</span>
+                  <span>{orderSummary.total}</span>
+                </div>
+              </div>
             </div>
           </div>
 
