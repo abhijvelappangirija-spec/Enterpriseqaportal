@@ -19,7 +19,7 @@ const OrderUpdatePage = () => {
       try {
         setIsLoading(true);
         const response = await fetch(
-          "https://end-to-end-validation.vercel.app/api/allocateOrder",
+          `${import.meta.env.VITE_END_TO_END_API_BASE_URL}/allocateOrder`,
           {
             method: "POST",
             headers: {
@@ -50,7 +50,7 @@ const OrderUpdatePage = () => {
         setIsLoading(true);
 
         const response = await fetch(
-          `https://end-to-end-validation.vercel.app/api/fetchOrderDetails?orderNumber=${orderNumber}`
+          `${import.meta.env.VITE_END_TO_END_API_BASE_URL}/fetchOrderDetails?orderNumber=${orderNumber}`
         );
 
         if (!response.ok) {

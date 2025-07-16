@@ -40,6 +40,8 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
             promotions: 0,
             coupons: 0,
             price: item?.itemSubTotal != null ? `$${item.itemSubTotal}` : "$300.00",
+            quantity: item?.quantityInStatus?.created ?? "1",
+            orderStatus: item?.lineOrderStatus ?? "CREATED",
         })) ?? [],
         orderSummary: {
             subtotal: input?.orderSubTotal != null ? `$${input.orderSubTotal}` : "$300.00",
@@ -95,12 +97,24 @@ export const buildPayload = (data: any, allocateOrderData: any, isBopis?: boolea
     // console.log("# Building payload with data:", data);
     // console.log("# allocateOrderData", allocateOrderData);
 
-    const cartonItems = allocateOrderData?.items?.map((item: any, index) => ({
-        lineItemId: (index + 1).toString(),
-        sku: item?.sku ?? "",
-        orderedQuantity: "1",
-        shippedQuantity: "1"
-    })) ?? [];
+    const seenSkus = new Set<string>();
+
+    const cartonItems = (allocateOrderData?.items ?? [])
+        .filter((item: any) => {
+            const sku = item?.sku;
+            if (!sku || seenSkus.has(sku)) return false;
+
+            seenSkus.add(sku);
+
+            const matchedItem = data?.items?.find((dItem: any) => dItem?.sku === sku);
+            return matchedItem?.lineOrderStatus !== "CANCELLED";
+        })
+        .map((item: any, index) => ({
+            lineItemId: (index + 1).toString(),
+            sku: item?.sku ?? "",
+            orderedQuantity: "1",
+            shippedQuantity: "1"
+        }));
 
     return {
         shipmentNum: allocateOrderData?.allocationId ?? "", // Shipment #

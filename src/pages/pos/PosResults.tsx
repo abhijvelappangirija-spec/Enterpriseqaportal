@@ -33,7 +33,7 @@ const PosResults = () => {
       return;
     }
 
-    fetch("https://end-to-end-validation.vercel.app/api/invoiceQuery", {
+    fetch(`${import.meta.env.VITE_END_TO_END_API_BASE_URL}/invoiceQuery`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

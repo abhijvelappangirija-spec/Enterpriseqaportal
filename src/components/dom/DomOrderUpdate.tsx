@@ -121,7 +121,7 @@ export const DomOrderUpdate = (props) => {
           const now = new Date();
           const isoString = now.toISOString().split("Z")[0];
           const response = await fetch(
-            "https://end-to-end-validation.vercel.app/api/CreateStoreOrDCShipment",
+            `${import.meta.env.VITE_END_TO_END_API_BASE_URL}/CreateStoreOrDCShipment`,
             {
               method: "POST",
               headers: {
@@ -140,7 +140,7 @@ export const DomOrderUpdate = (props) => {
           const data = await response.json();
           if (isBopis) {
             const responsePickedUp = await fetch(
-              "https://end-to-end-validation.vercel.app/api/shipmentPickedUp",
+              `${import.meta.env.VITE_END_TO_END_API_BASE_URL}/shipmentPickedUp`,
               {
                 method: "POST",
                 headers: {

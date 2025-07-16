@@ -39,7 +39,7 @@ export const DomOrderDetails = (props) => {
         <div className="flex-1 space-y-4">
           {/* Order Status */}
           <div className="bg-green-200 p-4 rounded relative">
-            <X className="absolute top-2 right-2 w-4 h-4 text-gray-600 cursor-pointer" />
+            {/* <X className="absolute top-2 right-2 w-4 h-4 text-gray-600 cursor-pointer" /> */}
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-lg font-semibold text-gray-700 mb-2">
@@ -85,7 +85,7 @@ export const DomOrderDetails = (props) => {
             <div className="bg-gray-200 p-3 flex justify-between items-center">
               <span className="font-semibold text-gray-700">ORDERED ITEMS</span>
               <span className="bg-gray-400 text-white px-2 py-1 rounded text-xs">
-                (0)
+                ({props?.domOrderData?.items?.length ?? "0"})
               </span>
             </div>
             <div className="p-4">
@@ -94,18 +94,24 @@ export const DomOrderDetails = (props) => {
                   key={index}
                   className="space-y-4 mb-6 border-t-2 border-gray-200 pt-4"
                 >
-                  <div className="flex justify-between">
-                    <div className="font-semibold">{item.name}</div>
-                    <div className="text-sm">SKU: {item.sku}</div>
-                    <div className="text-sm">ETA: {item.eta}</div>
+                  <div className="flex justify-between items-center">
+                    <div className="flex justify-between flex-col">
+                      <div className="font-semibold">{item.name}</div>
+                      <div className="text-sm"><span className="font-bold">SKU:</span> {item.sku}</div>
+                      <div className="text-sm"><span className="font-bold">ETA:</span> {item.eta}</div>
+                    </div>
                     <div className="bg-gray-400 text-white px-2 py-1 rounded text-xs">
-                      (0)
+                      ({item?.quantity ?? "1"})
                     </div>
                   </div>
                   <div className="text-sm text-gray-600">
-                    Style: {item.style} Color: {item.color} Size: {item.size}{" "}
-                    {item.promotions} Promotions & {item.coupons} Coupons Price:{" "}
-                    {item.price}
+                    <span className="font-bold">Style:</span> {item.style}{" "}
+                    <span className="font-bold">Color: </span>
+                    {item.color}{" "} <span className="font-bold">Size: </span>
+                    {item.size} <br />
+                    {item.promotions} Promotions & {item.coupons} Coupons <br />{" "}
+                    <span className="font-bold">Price:</span> {item.price} <br />
+                    <span className="font-bold">Order Status:</span> {item.orderStatus}
                   </div>
 
                   {/* Progress Indicators */}
@@ -136,7 +142,7 @@ export const DomOrderDetails = (props) => {
                       </div>
                       <div
                         className={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${
-                          orderProgress.released
+                          orderProgress.released && (item.orderStatus === "SHIPPED" || item.orderStatus === "PICKED_UP")
                             ? "bg-green-500 border-green-500"
                             : "border-gray-300"
                         }`}
@@ -147,7 +153,7 @@ export const DomOrderDetails = (props) => {
                       </div>
                       <div
                         className={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${
-                          orderProgress.shipped
+                          orderProgress.shipped && (item.orderStatus === "SHIPPED" || item.orderStatus === "PICKED_UP")
                             ? "bg-green-500 border-green-500"
                             : "border-gray-300"
                         }`}
@@ -164,7 +170,7 @@ export const DomOrderDetails = (props) => {
                     <span>RELEASED</span>
                     <span>
                       {props?.domOrderData?.statusCode === "ORDER_PICKED_UP"
-                        ? "PICKED-UP"
+                        ? item.orderStatus === "SHIPPED" ? "SHIPPED" :"PICKED-UP"
                         : "SHIPPED"}
                     </span>
                   </div>
