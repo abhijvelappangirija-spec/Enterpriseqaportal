@@ -138,35 +138,39 @@ export const DomOrderUpdate = (props) => {
           }
 
           const data = await response.json();
-          const responsePickedUp = await fetch(
-            "https://end-to-end-validation.vercel.app/api/shipmentPickedUp",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                allocationId: data?.shipmentNum ?? "",
-                shipmentNum: data?.shipmentNum ?? "",
-                trackingDetails: [
-                  {
-                    event: "Picked Up",
-                    eventId: null,
-                    timestamp: isoString,
-                    shipmentCarrier: null,
-                    location: "3173",
-                  },
-                ],
-              }),
+          if (isBopis) {
+            const responsePickedUp = await fetch(
+              "https://end-to-end-validation.vercel.app/api/shipmentPickedUp",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  allocationId: data?.shipmentNum ?? "",
+                  shipmentNum: data?.shipmentNum ?? "",
+                  trackingDetails: [
+                    {
+                      event: "Picked Up",
+                      eventId: null,
+                      timestamp: isoString,
+                      shipmentCarrier: null,
+                      location: "3173",
+                    },
+                  ],
+                }),
+              }
+            );
+
+            if (!responsePickedUp.ok) {
+              console.error(`HTTP error! status: ${responsePickedUp.status}`);
             }
-          );
 
-          if (!responsePickedUp.ok) {
-            console.error(`HTTP error! status: ${responsePickedUp.status}`);
+            const pickedUpData = await responsePickedUp.json();
+            results.push(pickedUpData);
+          } else {
+            results.push(data);
           }
-
-          const pickedUpData = await responsePickedUp.json();
-          results.push(pickedUpData);
         } catch (error) {
           console.error("Error creating shipment:", error);
           console.error("Shipment might have already shipped");

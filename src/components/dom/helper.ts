@@ -67,7 +67,7 @@ export function getOrderDetails(input: any, allocateOrderData: any) {
                     doNo: input?.orderNumber ?? "123456789",
                     item: input?.items?.[0]?.title ?? "Halter Draped MJ w Slit G",
                     sku: input?.items?.[0]?.sku ?? "196533093647",
-                    orderedQty: 1,
+                    orderedQty: input?.items?.[0]?.quantityInStatus?.created ?? "1",
                     shipToAddress: {
                         line1: input?.shipInfo[0]?.shipToAddress?.address1 ?? "TEST STH",
                         line2: input?.shipInfo[0]?.shipToAddress?.address2 ?? "1215 metro parkway",
