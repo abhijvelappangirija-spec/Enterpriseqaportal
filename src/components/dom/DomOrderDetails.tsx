@@ -90,7 +90,10 @@ export const DomOrderDetails = (props) => {
             </div>
             <div className="p-4">
               {orderedItems.map((item, index) => (
-                <div key={index} className="space-y-4 mb-6 border-t-2 border-gray-200 pt-4">
+                <div
+                  key={index}
+                  className="space-y-4 mb-6 border-t-2 border-gray-200 pt-4"
+                >
                   <div className="flex justify-between">
                     <div className="font-semibold">{item.name}</div>
                     <div className="text-sm">SKU: {item.sku}</div>
@@ -291,15 +294,17 @@ export const DomOrderDetails = (props) => {
                     <div>{shipments.inProcess.details.shipToAddress.line3}</div>
                   </div>
                 </div>
-                <div className="border-t pt-2">
-                  <div className="flex justify-between">
-                    <span>{shipments.inProcess.details.item}</span>
-                    <span>{shipments.inProcess.details.sku}</span>
+                {shipments.inProcess.details.items.map((item, index) => (
+                  <div className="border-t pt-2">
+                    <div className="flex justify-between">
+                      <span>{item.title}</span>
+                      <span>{item.sku}</span>
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      Ordered Qty: {item.orderedQty}
+                    </div>
                   </div>
-                  <div className="text-xs text-gray-500">
-                    Ordered Qty: {shipments.inProcess.details.orderedQty}
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 

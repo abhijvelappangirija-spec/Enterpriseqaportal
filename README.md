@@ -1,73 +1,124 @@
-# Welcome to your Lovable project
+# KnitwellAMX
 
-## Project info
+Knitwell QA enterprise Dashboard - A modern web application for managing and visualizing automated test cases and results.
 
-**URL**: https://lovable.dev/projects/7bd96f97-6ccb-45f5-9c29-a48cd662b112
+# DOM and POS Mock
 
-## How can I edit this code?
+This application also includes mock pages for DOM and POS to support automation.
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## Project Info
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7bd96f97-6ccb-45f5-9c29-a48cd662b112) and start prompting.
+**Production URL:** [https://knitwell-amx.vercel.app/](https://knitwell-amx.vercel.app/)
+**DOM Mock pages:** [https://knitwell-amx.vercel.app/dom/dashboard](https://knitwell-amx.vercel.app/dom/dashboard)
+**POS Mock pages:** [https://knitwell-amx.vercel.app/pos/dashboard/stores](https://knitwell-amx.vercel.app/pos/dashboard/stores)
 
-Changes made via Lovable will be committed automatically to this repo.
+---
 
-**Use your preferred IDE**
+## Technologies Used
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+- **Vite** – Fast build tool for modern web projects
+- **React** – Component-based UI library
+- **TypeScript** – Static type checking for JavaScript
+- **shadcn-ui** – Accessible, customizable UI components
+- **Tailwind CSS** – Utility-first CSS framework
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+---
 
-Follow these steps:
+## Getting Started
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+> **Note:** This project is private and intended for internal use by the Bounteous and Knitwell teams.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Prerequisites
 
-# Step 3: Install the necessary dependencies.
-npm i
+- Node.js (v18 or higher)
+- pnpm
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+### Installation
+
+1. **Clone the repository:**
+   ```sh
+   git clone <YOUR_ORG_GIT_URL>
+   cd knitwellAMX
+   ```
+
+2. **Install dependencies:**
+   ```sh
+   pnpm install
+   ```
+
+3. **Start the development server:**
+   ```sh
+   pnpm dev
+   ```
+   The app will be available at [http://localhost:8080](http://localhost:8080).
+
+---
+
+## Deployment
+
+This project is deployed via [Vercel](https://vercel.com/).  
+All pushes to the main branch are automatically deployed to production.
+
+---
+
+## Project Structure
+
+```
+knitwellAMX/
+├── public/                # Static assets
+├── src/
+│   ├── components/        # React components
+│   ├── lib/               # Utilities and helpers
+│   └── ...                # Other source files
+├── README.md
+├── package.json
+└── ...
 ```
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Contribution
 
-**Use GitHub Codespaces**
+This repository is maintained by a closed group within the organization.  
+If you are a team member and wish to contribute, please follow the standard workflow:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+1. Create a feature branch.
+2. Commit your changes with clear messages.
+3. Open a pull request for review.
 
-## What technologies are used for this project?
+---
 
-This project is built with:
+## License
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+This project is proprietary and not open source.  
+All rights reserved by the organization.
 
-## How can I deploy this project?
+---
 
-Simply open [Lovable](https://lovable.dev/projects/7bd96f97-6ccb-45f5-9c29-a48cd662b112) and click on Share -> Publish.
+## Contributors
 
-## Can I connect a custom domain to my Lovable project?
+### Code Contributors
+- **Murugan Arumugam** – UI/UX, Frontend Development, Backend Development and Integration
+- **Pradeep Arivazhagan** – Backend Development
 
-Yes, you can!
+### Core Design & Delivery
+- **Abhij Velappangirija** - Technical Project Manager
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+### Automation
+- **Ashish Hameed** - Test Engineer
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### Enabling Team 
+- **Saravanakumar Dharmarajan**
+- **Jothi Alagappan**
+- **Karthik Muthukumar** 
+
+---
+
+## Acknowledgements
+
+- [shadcn-ui](https://ui.shadcn.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Vercel](https://vercel.com/)
+- [Lovable](https://lovable.dev/) (for initial prototyping)
