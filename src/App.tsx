@@ -14,6 +14,7 @@ import DomOrderUpdatePage from "./pages/dom/DomOrderUpdatePage";
 import PosStores from "./pages/pos/PosStores";
 import PosTransactions from "./pages/pos/PosTransactions";
 import PosResults from "./pages/pos/PosResults";
+import SharedVideoComponent from "./pages/SharedVideoComponent";
 
 const queryClient = new QueryClient();
 
@@ -26,7 +27,7 @@ const App = () => {
   //   const isAuth = sessionStorage.getItem("authenticated") === "true";
   //   setAuthenticated(isAuth);
   // }, []);
-  
+
   // if (!authenticated) {
   //   return <LoginPage onSuccess={() => setAuthenticated(true)} />;
   // }
@@ -49,8 +50,21 @@ const App = () => {
             />
             <Route path="/dom/order-update" element={<DomOrderUpdatePage />} />
             <Route path="/pos/dashboard/stores" element={<PosStores />} />
-            <Route path="/pos/dashboard/transactions" element={<PosTransactions />} />
+            <Route
+              path="/pos/dashboard/transactions"
+              element={<PosTransactions />}
+            />
             <Route path="/pos/dashboard/results" element={<PosResults />} />
+            {/* video routes*/}
+            <Route
+              path="/shared/videos/test-case-1.mp4"
+              element={<SharedVideoComponent video="testCase1" />}
+            />
+            <Route
+              path="/shared/videos/test-case-5.mp4"
+              element={<SharedVideoComponent video="testCase5" />}
+            />
+            {/* <Route path="/protected/*" element={<NotFound />} /> */}
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
