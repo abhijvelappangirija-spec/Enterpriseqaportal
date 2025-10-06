@@ -122,7 +122,7 @@ export const buildPayload = (data: any, allocateOrderData: any, isBopis?: boolea
         allocationId: allocateOrderData?.allocationId ?? "", // allocation #
         locationNum: allocateOrderData?.locationNum ?? "", // Location #
         locationType: allocateOrderData?.locationType ?? "",
-        shipDate: allocateOrderData?.shipDate ?? "",
+        shipDate: allocateOrderData?.allocationDate ?? data?.allocationDate ??  new Date().toISOString().split('.')[0] + 'Z', // Ship Date
         totalCartons: "1",
         shipToAddress: allocateOrderData?.shipToAddress ?? "",
         recipient: allocateOrderData?.recipient ?? "",
@@ -131,7 +131,7 @@ export const buildPayload = (data: any, allocateOrderData: any, isBopis?: boolea
                 shipmentMethod: isBopis ? "PICKUP" : null,
                 cartonNum: Math.floor(100000000 + Math.random() * 900000000).toString(),
                 trackingNumber: null,
-                estimatedShipDate: allocateOrderData?.shipDate ?? "",
+                estimatedShipDate: allocateOrderData?.allocationDate ?? data?.allocationDate ?? new Date().toISOString().split('.')[0] + 'Z',
                 items: cartonItems,
             }
         ],
