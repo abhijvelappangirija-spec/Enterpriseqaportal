@@ -97,14 +97,15 @@ export const buildPayload = (data: any, allocateOrderData: any, isBopis?: boolea
     // console.log("# Building payload with data:", data);
     // console.log("# allocateOrderData", allocateOrderData);
 
-    const seenSkus = new Set<string>();
+    // const seenSkus = new Set<string>();
 
     const cartonItems = (allocateOrderData?.items ?? [])
         .filter((item: any) => {
             const sku = item?.sku;
-            if (!sku || seenSkus.has(sku)) return false;
+            // if (!sku || seenSkus.has(sku)) return false;
+            if (!sku) return false;
 
-            seenSkus.add(sku);
+            // seenSkus.add(sku);
 
             const matchedItem = data?.items?.find((dItem: any) => dItem?.sku === sku);
             return matchedItem?.lineOrderStatus !== "CANCELLED";
