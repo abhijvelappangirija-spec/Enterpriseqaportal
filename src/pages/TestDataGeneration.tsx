@@ -21,6 +21,13 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Package,
   Play,
   Upload,
@@ -31,10 +38,13 @@ import {
   FileText,
   Clock,
   X,
+  ShoppingCart,
+  Download,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
+import AIChatSidebar from "@/components/AIChatSidebar";
 
 interface UploadStatus {
   id: string;
@@ -52,6 +62,15 @@ const TestDataGeneration = () => {
   const [uploadStatuses, setUploadStatuses] = useState<UploadStatus[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const { toast } = useToast();
+
+  // Test Order Generation state
+  const [numberOfOrders, setNumberOfOrders] = useState<number>(1);
+  const [shipmentType, setShipmentType] = useState<"BOPIS" | "ship-to-home">("BOPIS");
+  const [customerType, setCustomerType] = useState<"Guest" | "registered">("Guest");
+  const [isGeneratingOrders, setIsGeneratingOrders] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [generatedOrdersCount, setGeneratedOrdersCount] = useState(0);
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const acceptedFileTypes = ['.csv', '.xlsx', '.json'];
   const maxFileSize = 10 * 1024 * 1024; // 10MB
@@ -226,6 +245,41 @@ const TestDataGeneration = () => {
     setUploadStatuses(prev => prev.filter(status => status.id !== id));
   };
 
+  const handleGenerateOrders = async () => {
+    if (numberOfOrders < 1 || numberOfOrders > 100) {
+      toast({
+        title: "Invalid Number",
+        description: "Please enter a number between 1 and 100.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGeneratingOrders(true);
+    setGeneratedOrdersCount(numberOfOrders);
+
+    // Simulate order generation with progress
+    setTimeout(() => {
+      setIsGeneratingOrders(false);
+      setShowSuccessDialog(true);
+      toast({
+        title: "Orders Generated Successfully",
+        description: `${numberOfOrders} test orders have been created.`,
+      });
+    }, 3000); // 3 second timeout as requested
+  };
+
+  const handleDownloadOrders = (format: 'CSV' | 'PDF') => {
+    // Simulate download functionality
+    toast({
+      title: "Download Started",
+      description: `Downloading orders as ${format} format.`,
+    });
+    
+    // In a real implementation, this would trigger an actual download
+    console.log(`Downloading ${generatedOrdersCount} orders as ${format}`);
+  };
+
   const getStatusIcon = (status: UploadStatus['status']) => {
     switch (status) {
       case 'uploading':
@@ -260,7 +314,7 @@ const TestDataGeneration = () => {
 
   return (
     <div className="min-h-screen bg-gray-950">
-      <Header selectedBrand={selectedBrand}/>
+      <Header selectedBrand={selectedBrand} onToggleChat={() => setIsChatOpen(true)} />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -307,8 +361,8 @@ const TestDataGeneration = () => {
           </div>
         </div>
 
-        {/* Enhanced File Upload Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Data Generation Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
           <Card className="bg-gray-800 border-gray-700 hover:bg-gray-750 hover:shadow-xl transition-all duration-300">
             <CardHeader>
               <div className="flex items-center justify-between mb-2">
@@ -382,6 +436,99 @@ const TestDataGeneration = () => {
                 <Play className="h-4 w-4 mr-2" />
                 Upload & Process
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Test Order Generation Card */}
+          <Card className="bg-gray-800 border-gray-700 hover:bg-gray-750 hover:shadow-xl transition-all duration-300">
+            <CardHeader>
+              <div className="flex items-center justify-between mb-2">
+                <ShoppingCart className="h-8 w-8 text-green-400" />
+                <Badge variant="secondary" className="bg-gray-600 text-gray-100 hover:bg-gray-700">
+                  Orders
+                </Badge>
+              </div>
+              <CardTitle className="text-xl text-white">Order Creation Script</CardTitle>
+              <CardDescription className="text-gray-400">
+                Generate test orders for BOPIS and ship-to-home scenarios
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Separator className="bg-gray-700" />
+
+              {/* Number of Orders Input */}
+              <div className="space-y-2">
+                <Label htmlFor="number-of-orders" className="text-gray-300">
+                  Number of Orders
+                </Label>
+                <Input
+                  id="number-of-orders"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={numberOfOrders}
+                  onChange={(e) => setNumberOfOrders(parseInt(e.target.value) || 1)}
+                  className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                  placeholder="Enter number of orders"
+                />
+              </div>
+
+              {/* Shipment Type Selection */}
+              <div className="space-y-2">
+                <Label className="text-gray-300">Shipment Type</Label>
+                <Select value={shipmentType} onValueChange={(value: "BOPIS" | "ship-to-home") => setShipmentType(value)}>
+                  <SelectTrigger className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600 transition-colors">
+                    <SelectValue placeholder="Select shipment type" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="BOPIS" className="hover:bg-gray-700">BOPIS</SelectItem>
+                    <SelectItem value="ship-to-home" className="hover:bg-gray-700">Ship to Home</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Customer Type Selection */}
+              <div className="space-y-2">
+                <Label className="text-gray-300">Customer Type</Label>
+                <Select value={customerType} onValueChange={(value: "Guest" | "registered") => setCustomerType(value)}>
+                  <SelectTrigger className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600 transition-colors">
+                    <SelectValue placeholder="Select customer type" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="Guest" className="hover:bg-gray-700">Guest</SelectItem>
+                    <SelectItem value="registered" className="hover:bg-gray-700">Registered</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Generate Button */}
+              <Button
+                className="w-full bg-green-600 hover:bg-green-700 text-white transition-colors duration-200"
+                onClick={handleGenerateOrders}
+                disabled={isGeneratingOrders}
+              >
+                {isGeneratingOrders ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Generating Data...
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4 mr-2" />
+                    Generate Data
+                  </>
+                )}
+              </Button>
+
+              {/* Progress indicator when generating */}
+              {isGeneratingOrders && (
+                <div className="space-y-2">
+                  <Progress value={66} className="h-2" />
+                  <p className="text-xs text-gray-400 text-center">
+                    Creating test orders... Please wait
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -464,7 +611,53 @@ const TestDataGeneration = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Success Dialog */}
+        <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+          <DialogContent className="bg-gray-800 border-gray-700 text-white">
+            <DialogHeader>
+              <DialogTitle className="text-xl text-white flex items-center">
+                <CheckCircle className="h-6 w-6 text-green-400 mr-2" />
+                Test Orders Created Successfully
+              </DialogTitle>
+              <DialogDescription className="text-gray-400">
+                {generatedOrdersCount} test orders have been generated with the following configuration:
+                <br />
+                • Shipment Type: {shipmentType}
+                <br />
+                • Customer Type: {customerType}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-gray-300">
+                You can now download the generated orders in your preferred format:
+              </p>
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => handleDownloadOrders('CSV')}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Download as CSV
+                </Button>
+                <Button
+                  onClick={() => handleDownloadOrders('PDF')}
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Download as PDF
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </main>
+
+      {/* AI Chat Sidebar */}
+      <AIChatSidebar
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+      />
     </div>
   );
 };
