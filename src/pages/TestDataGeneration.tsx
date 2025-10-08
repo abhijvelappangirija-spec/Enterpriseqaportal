@@ -45,6 +45,8 @@ import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
 import AIChatSidebar from "@/components/AIChatSidebar";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 interface UploadStatus {
   id: string;
@@ -53,6 +55,42 @@ interface UploadStatus {
   progress: number;
   timestamp: Date;
   error?: string;
+}
+
+interface OrderItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
+
+interface ShippingAddress {
+  firstName: string;
+  lastName: string;
+  address1: string;
+  address2?: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+}
+
+interface TestOrder {
+  orderNumber: string;
+  orderDate: string;
+  customerType: string;
+  shipmentType: string;
+  items: OrderItem[];
+  productSubtotal: number;
+  shippingHandlingFee: number;
+  discount: number;
+  tax: number;
+  totalAmount: number;
+  shippingAddress: ShippingAddress;
+  billingAddress: ShippingAddress;
+  paymentMethod: string;
+  orderStatus: string;
 }
 
 const TestDataGeneration = () => {
@@ -74,6 +112,105 @@ const TestDataGeneration = () => {
 
   const acceptedFileTypes = ['.csv', '.xlsx', '.json'];
   const maxFileSize = 10 * 1024 * 1024; // 10MB
+
+  // Sample product data for generating test orders
+  const sampleProducts = [
+    { id: 'PROD001', name: 'Classic Cotton T-Shirt', price: 29.99 },
+    { id: 'PROD002', name: 'Premium Denim Jeans', price: 89.99 },
+    { id: 'PROD003', name: 'Elegant Blouse', price: 59.99 },
+    { id: 'PROD004', name: 'Comfortable Sneakers', price: 79.99 },
+    { id: 'PROD005', name: 'Designer Handbag', price: 149.99 },
+    { id: 'PROD006', name: 'Wool Sweater', price: 99.99 },
+    { id: 'PROD007', name: 'Silk Scarf', price: 39.99 },
+    { id: 'PROD008', name: 'Leather Jacket', price: 199.99 },
+  ];
+
+  const sampleAddresses = [
+    {
+      firstName: 'John',
+      lastName: 'Smith',
+      address1: '123 Main Street',
+      address2: 'Apt 4B',
+      city: 'New York',
+      state: 'NY',
+      zipCode: '10001',
+      country: 'USA'
+    },
+    {
+      firstName: 'Sarah',
+      lastName: 'Johnson',
+      address1: '456 Oak Avenue',
+      address2: '',
+      city: 'Los Angeles',
+      state: 'CA',
+      zipCode: '90210',
+      country: 'USA'
+    },
+    {
+      firstName: 'Michael',
+      lastName: 'Brown',
+      address1: '789 Pine Road',
+      address2: 'Unit 12',
+      city: 'Chicago',
+      state: 'IL',
+      zipCode: '60601',
+      country: 'USA'
+    }
+  ];
+
+  // Generate sample test orders
+  const generateSampleOrders = (count: number): TestOrder[] => {
+    const orders: TestOrder[] = [];
+    
+    for (let i = 0; i < count; i++) {
+      const orderNumber = `ORD-${Date.now()}-${String(i + 1).padStart(3, '0')}`;
+      const orderDate = new Date().toISOString().split('T')[0];
+      
+      // Generate random items (1-4 items per order)
+      const itemCount = Math.floor(Math.random() * 4) + 1;
+      const selectedProducts = sampleProducts
+        .sort(() => 0.5 - Math.random())
+        .slice(0, itemCount);
+      
+      const items: OrderItem[] = selectedProducts.map(product => {
+        const quantity = Math.floor(Math.random() * 3) + 1;
+        return {
+          productId: product.id,
+          productName: product.name,
+          quantity,
+          unitPrice: product.price,
+          totalPrice: product.price * quantity
+        };
+      });
+      
+      const productSubtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
+      const shippingHandlingFee = shipmentType === 'BOPIS' ? 0 : 9.99;
+      const discount = Math.random() > 0.7 ? productSubtotal * 0.1 : 0; // 10% discount 30% of the time
+      const tax = (productSubtotal - discount + shippingHandlingFee) * 0.08; // 8% tax
+      const totalAmount = productSubtotal - discount + shippingHandlingFee + tax;
+      
+      const shippingAddress = sampleAddresses[Math.floor(Math.random() * sampleAddresses.length)];
+      
+      orders.push({
+        orderNumber,
+        orderDate,
+        customerType,
+        shipmentType,
+        items,
+        productSubtotal,
+        shippingHandlingFee,
+        discount,
+        tax,
+        totalAmount,
+        shippingAddress,
+        billingAddress: shippingAddress, // Same as shipping for simplicity
+        paymentMethod: Math.random() > 0.5 ? 'Credit Card' : 'PayPal',
+        orderStatus: 'Pending'
+      });
+    }
+    
+    return orders;
+  };
 
   const validateFile = (file: File): string | null => {
     const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
@@ -269,15 +406,221 @@ const TestDataGeneration = () => {
     }, 3000); // 3 second timeout as requested
   };
 
-  const handleDownloadOrders = (format: 'CSV' | 'PDF') => {
-    // Simulate download functionality
-    toast({
-      title: "Download Started",
-      description: `Downloading orders as ${format} format.`,
+  // Generate CSV content from orders
+  const generateCSV = (orders: TestOrder[]): string => {
+    const headers = [
+      'Order Number',
+      'Order Date',
+      'Customer Type',
+      'Shipment Type',
+      'Product Subtotal',
+      'Shipping & Handling Fee',
+      'Discount',
+      'Tax',
+      'Total Amount',
+      'Payment Method',
+      'Order Status',
+      'Shipping Address',
+      'Billing Address',
+      'Items (Product ID, Name, Quantity, Unit Price, Total Price)'
+    ];
+
+    const rows = orders.map(order => {
+      const itemsString = order.items
+        .map(item => `${item.productId}|${item.productName}|${item.quantity}|${item.unitPrice}|${item.totalPrice}`)
+        .join(';');
+      
+      const shippingAddress = `${order.shippingAddress.firstName} ${order.shippingAddress.lastName}, ${order.shippingAddress.address1}, ${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}`;
+      const billingAddress = `${order.billingAddress.firstName} ${order.billingAddress.lastName}, ${order.billingAddress.address1}, ${order.billingAddress.city}, ${order.billingAddress.state} ${order.billingAddress.zipCode}`;
+
+      return [
+        order.orderNumber,
+        order.orderDate,
+        order.customerType,
+        order.shipmentType,
+        order.productSubtotal.toFixed(2),
+        order.shippingHandlingFee.toFixed(2),
+        order.discount.toFixed(2),
+        order.tax.toFixed(2),
+        order.totalAmount.toFixed(2),
+        order.paymentMethod,
+        order.orderStatus,
+        shippingAddress,
+        billingAddress,
+        itemsString
+      ];
     });
+
+    return [headers, ...rows].map(row => 
+      row.map(field => `"${field}"`).join(',')
+    ).join('\n');
+  };
+
+  // Generate PDF from orders
+  const generatePDF = (orders: TestOrder[]): void => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    let yPosition = 20;
+
+    // Add title
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Test Order Report', pageWidth / 2, yPosition, { align: 'center' });
+    yPosition += 15;
+
+    // Add generation info
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 20, yPosition);
+    doc.text(`Total Orders: ${orders.length}`, pageWidth - 60, yPosition);
+    yPosition += 20;
+
+    // Add summary table
+    const summaryData = [
+      ['Order Number', 'Date', 'Customer Type', 'Shipment Type', 'Total Amount', 'Status']
+    ];
+
+    orders.forEach(order => {
+      summaryData.push([
+        order.orderNumber,
+        order.orderDate,
+        order.customerType,
+        order.shipmentType,
+        `$${order.totalAmount.toFixed(2)}`,
+        order.orderStatus
+      ]);
+    });
+
+    autoTable(doc, {
+      head: [summaryData[0]],
+      body: summaryData.slice(1),
+      startY: yPosition,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [66, 139, 202] },
+      margin: { left: 20, right: 20 }
+    });
+
+    yPosition = (doc as any).lastAutoTable.finalY + 20;
+
+    // Add detailed order information
+    orders.forEach((order, index) => {
+      if (yPosition > pageHeight - 100) {
+        doc.addPage();
+        yPosition = 20;
+      }
+
+      // Order header
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Order Details - ${order.orderNumber}`, 20, yPosition);
+      yPosition += 10;
+
+      // Order info
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Date: ${order.orderDate}`, 20, yPosition);
+      doc.text(`Customer Type: ${order.customerType}`, 20, yPosition + 5);
+      doc.text(`Shipment Type: ${order.shipmentType}`, 20, yPosition + 10);
+      doc.text(`Payment Method: ${order.paymentMethod}`, 20, yPosition + 15);
+      yPosition += 25;
+
+      // Items table
+      const itemsData = [
+        ['Product ID', 'Product Name', 'Quantity', 'Unit Price', 'Total Price']
+      ];
+
+      order.items.forEach(item => {
+        itemsData.push([
+          item.productId,
+          item.productName,
+          item.quantity.toString(),
+          `$${item.unitPrice.toFixed(2)}`,
+          `$${item.totalPrice.toFixed(2)}`
+        ]);
+      });
+
+      autoTable(doc, {
+        head: [itemsData[0]],
+        body: itemsData.slice(1),
+        startY: yPosition,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [52, 152, 219] },
+        margin: { left: 20, right: 20 }
+      });
+
+      yPosition = (doc as any).lastAutoTable.finalY + 10;
+
+      // Order summary
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Order Summary:', 20, yPosition);
+      yPosition += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Product Subtotal: $${order.productSubtotal.toFixed(2)}`, 20, yPosition);
+      doc.text(`Shipping & Handling: $${order.shippingHandlingFee.toFixed(2)}`, 20, yPosition + 5);
+      doc.text(`Discount: -$${order.discount.toFixed(2)}`, 20, yPosition + 10);
+      doc.text(`Tax: $${order.tax.toFixed(2)}`, 20, yPosition + 15);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Total Amount: $${order.totalAmount.toFixed(2)}`, 20, yPosition + 20);
+      yPosition += 35;
+
+      // Shipping address
+      doc.setFont('helvetica', 'bold');
+      doc.text('Shipping Address:', 20, yPosition);
+      yPosition += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${order.shippingAddress.firstName} ${order.shippingAddress.lastName}`, 20, yPosition);
+      doc.text(order.shippingAddress.address1, 20, yPosition + 5);
+      if (order.shippingAddress.address2) {
+        doc.text(order.shippingAddress.address2, 20, yPosition + 10);
+        yPosition += 5;
+      }
+      doc.text(`${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}`, 20, yPosition + 10);
+      doc.text(order.shippingAddress.country, 20, yPosition + 15);
+      yPosition += 30;
+
+      // Add separator between orders
+      if (index < orders.length - 1) {
+        doc.setDrawColor(200, 200, 200);
+        doc.line(20, yPosition, pageWidth - 20, yPosition);
+        yPosition += 10;
+      }
+    });
+
+    // Save the PDF
+    doc.save(`test-orders-${new Date().toISOString().split('T')[0]}.pdf`);
+  };
+
+  const handleDownloadOrders = (format: 'CSV' | 'PDF') => {
+    const orders = generateSampleOrders(generatedOrdersCount);
     
-    // In a real implementation, this would trigger an actual download
-    console.log(`Downloading ${generatedOrdersCount} orders as ${format}`);
+    if (format === 'CSV') {
+      const csvContent = generateCSV(orders);
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `test-orders-${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: "CSV Download Complete",
+        description: `${generatedOrdersCount} orders downloaded as CSV.`,
+      });
+    } else if (format === 'PDF') {
+      generatePDF(orders);
+      
+      toast({
+        title: "PDF Download Complete",
+        description: `${generatedOrdersCount} orders downloaded as PDF.`,
+      });
+    }
   };
 
   const getStatusIcon = (status: UploadStatus['status']) => {
@@ -320,7 +663,7 @@ const TestDataGeneration = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-white mb-2">
-            Data Generators
+            Test Data Generators
           </h2>
           <p className="text-gray-400">
             Create test data for various testing scenarios
@@ -575,7 +918,7 @@ const TestDataGeneration = () => {
                           </div>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <Badge className={`${getStatusColor(upload.status)} text-white text-xs`}>
+                          <Badge variant="outline" className={`${getStatusColor(upload.status)} text-white text-xs`}>
                             {upload.status.toUpperCase()}
                           </Badge>
                           <button

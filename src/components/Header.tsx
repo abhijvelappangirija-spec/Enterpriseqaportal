@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm", onToggle
                 onClick={() => handleNavigation('/test-data')}
                 className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors duration-200"
               >
-                Data Generation
+                Test Data Generator
               </button>
             </nav>
           </div>
