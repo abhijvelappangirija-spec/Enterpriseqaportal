@@ -55,10 +55,11 @@ const TestCaseDetailsModal = ({
   const videoUrl = {
     "CC BOPIS Checkout": "/videos/CC_BOPIS_Checkout.mp4",
     "CC STH Checkout": "/videos/CC_STH_Checkout.mp4",
-    "TS_E2E_001": "/videos/TS_E2E_001.mp4",
+    "TS_E2E_001 - 1 STH CC": "/videos/TS_E2E_001.mp4",
     "TS_E2E_002": "/videos/TS_E2E_002.mp4",
-    "TS_E2E_003": "/videos/TS_E2E_003.mp4",
-    "TS_E2E_005": "/videos/TS_E2E_005.mp4",
+    "TS_E2E_003 - BOPIS , coupon, paypal": "/videos/TS_E2E_003.mp4",
+    "TS_E2E_005 - 2 STH, GC, Cancel 1 STH(SFSC), Ship 1 STH": "/videos/TS_E2E_005.mp4",
+    "BORIS Checkout": "/videos/BORIS_Checkout.mp4",
   }
 
   const getStatusIcon = (status: string) => {
