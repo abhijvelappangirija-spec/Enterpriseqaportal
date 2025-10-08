@@ -193,7 +193,7 @@ const TestSuiteDetails = () => {
         setTestCaseResult(data);
       });
       await fetchData(stepsUrl, (data) => {
-        // console.log("Response Data:", data);
+        // console.log("### Response Data:", data);
         setTestSteps(data);
         setSelectedTestCase({ runId, testCaseResultId, testcase });
       });
