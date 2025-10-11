@@ -111,7 +111,13 @@ export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm", onToggle
                 onClick={() => handleNavigation('/')}
                 className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors duration-200"
               >
-                Dashboard
+                Testing Suites
+              </button>
+              <button
+                onClick={() => handleNavigation('/dashboard')}
+                className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors duration-200"
+              >
+                QA Dashboard
               </button>
               <button
                 onClick={() => handleNavigation('/test-data')}

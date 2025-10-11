@@ -198,12 +198,22 @@ const QAPortal = () => {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         <div className="mb-6 sm:mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-            Testing Suites
-          </h2>
-          <p className="text-sm sm:text-base text-gray-400">
-            Trigger and manage your automated testing workflows
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+                Testing Suites
+              </h2>
+              <p className="text-sm sm:text-base text-gray-400">
+                Trigger and manage your automated testing workflows
+              </p>
+            </div>
+            <Button 
+              onClick={() => navigate('/dashboard')}
+              className="bg-blue-600 hover:bg-blue-700 text-white transition-colors duration-200"
+            >
+              View QA Dashboard
+            </Button>
+          </div>
         </div>
 
         {/* Filters */}
