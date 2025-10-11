@@ -207,12 +207,20 @@ const QAPortal = () => {
                 Trigger and manage your automated testing workflows
               </p>
             </div>
-            <Button 
-              onClick={() => navigate('/dashboard')}
-              className="bg-blue-600 hover:bg-blue-700 text-white transition-colors duration-200"
-            >
-              View QA Dashboard
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => navigate('/planning')}
+                className="bg-green-600 hover:bg-green-700 text-white transition-colors duration-200"
+              >
+                Release Planning
+              </Button>
+              <Button 
+                onClick={() => navigate('/dashboard')}
+                className="bg-blue-600 hover:bg-blue-700 text-white transition-colors duration-200"
+              >
+                View QA Dashboard
+              </Button>
+            </div>
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import QAPortal from "./pages/QAPortal";
 import QADashboard from "./pages/QADashboard";
+import PlanningScreen from "./pages/PlanningScreen";
 import TestResults from "./pages/TestResults";
 import TestDataGeneration from "./pages/TestDataGeneration";
 import TestSuiteDetails from "./pages/TestSuiteDetails";
@@ -42,6 +43,7 @@ const App = () => {
           <Routes>
             <Route path="/" element={<QAPortal />} />
             <Route path="/dashboard" element={<QADashboard />} />
+            <Route path="/planning" element={<PlanningScreen />} />
             <Route path="/results" element={<TestResults />} />
             <Route path="/test-data" element={<TestDataGeneration />} />
             <Route path="/test-suite/:runId" element={<TestSuiteDetails />} />

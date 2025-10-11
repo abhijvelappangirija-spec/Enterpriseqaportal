@@ -125,6 +125,12 @@ export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm", onToggle
               >
                 Test Data Generator
               </button>
+              <button
+                onClick={() => handleNavigation('/planning')}
+                className="block w-full text-left px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors duration-200"
+              >
+                Release Planner
+              </button>
             </nav>
           </div>
         </div>
