@@ -162,6 +162,15 @@ const QADashboard = () => {
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Suites
               </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="bg-green-800 border-green-700 text-white hover:bg-green-700"
+                onClick={() => navigate('/planning')}
+              >
+                <Target className="h-4 w-4 mr-2" />
+                Release Planning
+              </Button>
               <Button variant="outline" size="sm" className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700">
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Refresh
