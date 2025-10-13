@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -53,11 +53,61 @@ import {
 import { Header } from "@/components/Header";
 import { useNavigate } from "react-router-dom";
 
+// Mock data for release versions
+const mockReleaseVersions: ReleaseVersion[] = [
+  {
+    id: "1",
+    name: "Cortes V1.38.0",
+    version: "1.38.0",
+    releaseDate: "2025-11-04",
+    status: "testing",
+    totalTickets: 19,
+    completedTickets: 12,
+    certified: false,
+  },
+  {
+    id: "2",
+    name: "Cortes V1.37.0",
+    version: "1.37.0",
+    releaseDate: "2025-10-4",
+    status: "ready-for-release",
+    totalTickets: 12,
+    completedTickets: 12,
+    certified: true,
+  },
+  {
+    id: "3",
+    name: "Cortes V1.36.0",
+    version: "1.36.0",
+    releaseDate: "2025-09-10",
+    status: "planning",
+    totalTickets: 8,
+    completedTickets: 0,
+    certified: false,
+  },
+];
+
+interface ReleaseVersion {
+  id: string;
+  name: string;
+  version: string;
+  releaseDate: string;
+  status: 'planning' | 'in-progress' | 'testing' | 'ready-for-release' | 'released';
+  totalTickets: number;
+  completedTickets: number;
+  certified: boolean;
+}
+
 const QADashboard = () => {
   const navigate = useNavigate();
-  const [selectedRelease, setSelectedRelease] = useState("#Run 1291");
+  const [selectedRelease, setSelectedRelease] = useState("1");
   const [selectedModule, setSelectedModule] = useState("all");
   const [selectedEnvironment, setSelectedEnvironment] = useState("qa-2");
+  const [releaseVersions, setReleaseVersions] = useState<ReleaseVersion[]>([]);
+
+  useEffect(() => {
+    setReleaseVersions(mockReleaseVersions);
+  }, []);
 
   // Mock data for test execution
   const testExecutionData = [
@@ -162,15 +212,6 @@ const QADashboard = () => {
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Suites
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="bg-green-800 border-green-700 text-white hover:bg-green-700"
-                onClick={() => navigate('/planning')}
-              >
-                <Target className="h-4 w-4 mr-2" />
-                Release Planning
-              </Button>
               <Button variant="outline" size="sm" className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700">
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Refresh
@@ -185,15 +226,17 @@ const QADashboard = () => {
 
         {/* Filters */}
         <div className="mb-6 flex flex-col sm:flex-row gap-4">
-          <div className="w-full sm:w-48">
+          <div className="w-full sm:w-64">
             <Select value={selectedRelease} onValueChange={setSelectedRelease}>
               <SelectTrigger className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700 transition-colors">
-                <SelectValue placeholder="Select Release" />
+                <SelectValue placeholder="Select Release Version" />
               </SelectTrigger>
               <SelectContent className="bg-gray-800 border-gray-700 text-white">
-                <SelectItem value="#Run 1291" className="hover:bg-gray-700">#Run 1291</SelectItem>
-                <SelectItem value="#Run 1286" className="hover:bg-gray-700">#Run 1286</SelectItem>
-                <SelectItem value="#Run 1283" className="hover:bg-gray-700">#Run 1283</SelectItem>
+                {releaseVersions.map((release) => (
+                  <SelectItem key={release.id} value={release.id} className="hover:bg-gray-700">
+                    {release.name} - {release.version}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

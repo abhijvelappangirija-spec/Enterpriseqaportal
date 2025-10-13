@@ -64,6 +64,7 @@ import {
   Target,
 } from "lucide-react";
 import { Header } from "@/components/Header";
+import AIChatSidebar from "@/components/AIChatSidebar";
 import { useNavigate } from "react-router-dom";
 
 // Mock data for release versions
@@ -192,7 +193,7 @@ const PlanningScreen = () => {
   const [releaseVersions, setReleaseVersions] = useState<ReleaseVersion[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<JiraTicket | null>(null);
-  const [showCreateTestCase, setShowCreateTestCase] = useState(false);
+  const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [showExecuteTests, setShowExecuteTests] = useState(false);
 
   useEffect(() => {
@@ -259,9 +260,9 @@ const PlanningScreen = () => {
 
   const handleCreateTestCase = (ticket: JiraTicket) => {
     setSelectedTicket(ticket);
-    setShowCreateTestCase(true);
-    // Here you would implement the actual test case creation logic
-    console.log('Creating test case for ticket:', ticket.key);
+    setIsAIChatOpen(true);
+    // AI agent will help create test cases for the ticket
+    console.log('Opening AI chat to create test case for ticket:', ticket.key);
   };
 
   const handleExecuteTests = (ticket: JiraTicket) => {
@@ -330,6 +331,15 @@ const PlanningScreen = () => {
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Suites
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="bg-blue-800 border-blue-700 text-white hover:bg-blue-700"
+                onClick={() => navigate('/dashboard')}
+              >
+                <TestTube className="h-4 w-4 mr-2" />
+                QA Dashboard
               </Button>
               <Button 
                 variant="outline" 
@@ -614,11 +624,11 @@ const PlanningScreen = () => {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+                                  className="bg-purple-700 border-purple-600 text-white hover:bg-purple-600"
                                   onClick={() => handleCreateTestCase(ticket)}
                                 >
-                                  <Plus className="h-3 w-3 mr-1" />
-                                  Create Test Case
+                                  <TestTube className="h-3 w-3 mr-1" />
+                                  🤖 Create Test Suite
                                 </Button>
                               ) : (
                                 <Button
@@ -643,61 +653,6 @@ const PlanningScreen = () => {
           </Card>
         )}
 
-        {/* Create Test Case Dialog */}
-        <Dialog open={showCreateTestCase} onOpenChange={setShowCreateTestCase}>
-          <DialogContent className="bg-gray-800 border-gray-700">
-            <DialogHeader>
-              <DialogTitle className="text-white">Create Test Case</DialogTitle>
-              <DialogDescription className="text-gray-400">
-                Create a new test case for ticket: {selectedTicket?.key}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-300">Test Case Title</label>
-                <input
-                  type="text"
-                  className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400"
-                  placeholder="Enter test case title"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-300">Test Steps</label>
-                <textarea
-                  className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400"
-                  rows={4}
-                  placeholder="Enter test steps"
-                />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-300">Expected Result</label>
-                <textarea
-                  className="w-full mt-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400"
-                  rows={2}
-                  placeholder="Enter expected result"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button
-                  variant="outline"
-                  className="bg-gray-700 text-white hover:bg-gray-600"
-                  onClick={() => setShowCreateTestCase(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                  onClick={() => {
-                    // Implement test case creation logic
-                    setShowCreateTestCase(false);
-                  }}
-                >
-                  Create Test Case
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
 
         {/* Execute Tests Dialog */}
         <Dialog open={showExecuteTests} onOpenChange={setShowExecuteTests}>
@@ -736,6 +691,12 @@ const PlanningScreen = () => {
           </DialogContent>
         </Dialog>
       </main>
+
+      {/* AI Chat Sidebar for Test Suite Creation */}
+      <AIChatSidebar
+        isOpen={isAIChatOpen}
+        onClose={() => setIsAIChatOpen(false)}
+      />
     </div>
   );
 };

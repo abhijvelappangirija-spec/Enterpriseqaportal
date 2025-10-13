@@ -87,17 +87,17 @@ export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm", onToggle
                 <span className="hidden sm:inline">AI Assistant</span>
               </Button>
             )}
-            <Button
+            {/* <Button
               variant="ghost"
               className="text-gray-300 hover:text-white hover:bg-gray-800 transition-colors duration-200 text-sm sm:text-base px-2 sm:px-4"
             >
               Login
-            </Button>
-            <Button
+            </Button> */}
+            {/* <Button
               className="bg-blue-600 hover:bg-blue-700 text-white transition-colors duration-200 text-sm sm:text-base px-2 sm:px-4"
             >
               Sign Up
-            </Button>
+            </Button> */}
           </div>
         </div>
       </div>
