@@ -32,7 +32,6 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { ExecutionDrawer } from "@/components/ExecutionDrawer";
 import { Header } from "@/components/Header";
-import AIChatSidebar from "@/components/AIChatSidebar";
 
 const QAPortal = () => {
   const navigate = useNavigate();
@@ -168,7 +167,6 @@ const QAPortal = () => {
   const [open, setOpen] = useState(false);
   const [testData, setTestData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const fetchTestCaseResults = () => {
     setLoading(true);
@@ -193,7 +191,7 @@ const QAPortal = () => {
 
   return (
     <div className="min-h-screen bg-gray-950">
-      <Header selectedBrand={selectedBrand} onToggleChat={() => setIsChatOpen(true)} />
+      <Header selectedBrand={selectedBrand} />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
@@ -371,11 +369,6 @@ const QAPortal = () => {
         />
       </main>
 
-      {/* AI Chat Sidebar */}
-      <AIChatSidebar
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-      />
     </div>
   );
 };

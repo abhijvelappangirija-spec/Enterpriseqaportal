@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Menu, X, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { useAIAssistant } from '@/contexts/AIAssistantContext';
 import logo from '/logo.png';
 
 import chicosLogo from '/brands/Chicos.png';
@@ -17,12 +18,12 @@ import lbLogo from '/brands/LB.png';
 
 interface HeaderProps {
   selectedBrand?: string;
-  onToggleChat?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm", onToggleChat }) => {
+export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm" }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { toggle } = useAIAssistant();
   const brandLogos: Record<string, string> = {
     chicos: chicosLogo,
     whbm: whbmLogo,
@@ -76,17 +77,16 @@ export const Header: React.FC<HeaderProps> = ({ selectedBrand = "whbm", onToggle
 
           {/* Right side - AI Chat and Auth buttons */}
           <div className="flex items-center space-x-2 sm:space-x-3">
-            {onToggleChat && (
-              <Button
-                variant="ghost"
-                onClick={onToggleChat}
-                className="text-gray-300 hover:text-white hover:bg-gray-800 transition-colors duration-200 text-sm sm:text-base px-2 sm:px-4"
-                title="Open AI Assistant"
-              >
-                <MessageSquare className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">AI Assistant</span>
-              </Button>
-            )}
+            {/* <Button
+              variant="ghost"
+              onClick={toggle}
+              className="text-gray-300 hover:text-white hover:bg-gray-800 transition-colors duration-200 text-sm sm:text-base px-2 sm:px-4"
+              title="Open AI Assistant"
+            >
+              <MessageSquare className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">AI Assistant</span>
+            </Button> */}
+            <span className="text-sm font-semibold text-white hidden sm:block">Hi   Saravana Kumar</span>
             {/* <Button
               variant="ghost"
               className="text-gray-300 hover:text-white hover:bg-gray-800 transition-colors duration-200 text-sm sm:text-base px-2 sm:px-4"
