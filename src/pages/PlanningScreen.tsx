@@ -64,8 +64,8 @@ import {
   Target,
 } from "lucide-react";
 import { Header } from "@/components/Header";
-import AIChatSidebar from "@/components/AIChatSidebar";
 import { useNavigate } from "react-router-dom";
+import { useAIAssistant } from "@/contexts/AIAssistantContext";
 
 // Mock data for release versions
 const mockReleaseVersions: ReleaseVersion[] = [
@@ -187,13 +187,13 @@ interface ReleaseVersion {
 
 const PlanningScreen = () => {
   const navigate = useNavigate();
+  const { open } = useAIAssistant();
   const [selectedEnvironment, setSelectedEnvironment] = useState("qa-2");
   const [selectedRelease, setSelectedRelease] = useState("");
   const [jiraTickets, setJiraTickets] = useState<JiraTicket[]>([]);
   const [releaseVersions, setReleaseVersions] = useState<ReleaseVersion[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<JiraTicket | null>(null);
-  const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [showExecuteTests, setShowExecuteTests] = useState(false);
 
   useEffect(() => {
@@ -260,7 +260,7 @@ const PlanningScreen = () => {
 
   const handleCreateTestCase = (ticket: JiraTicket) => {
     setSelectedTicket(ticket);
-    setIsAIChatOpen(true);
+    open();
     // AI agent will help create test cases for the ticket
     console.log('Opening AI chat to create test case for ticket:', ticket.key);
   };
@@ -692,11 +692,6 @@ const PlanningScreen = () => {
         </Dialog>
       </main>
 
-      {/* AI Chat Sidebar for Test Suite Creation */}
-      <AIChatSidebar
-        isOpen={isAIChatOpen}
-        onClose={() => setIsAIChatOpen(false)}
-      />
     </div>
   );
 };

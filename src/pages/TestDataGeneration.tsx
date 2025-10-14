@@ -44,7 +44,6 @@ import {
 import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { useToast } from "@/hooks/use-toast";
-import AIChatSidebar from "@/components/AIChatSidebar";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -108,7 +107,6 @@ const TestDataGeneration = () => {
   const [isGeneratingOrders, setIsGeneratingOrders] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [generatedOrdersCount, setGeneratedOrdersCount] = useState(0);
-  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const acceptedFileTypes = ['.csv', '.xlsx', '.json'];
   const maxFileSize = 10 * 1024 * 1024; // 10MB
@@ -657,7 +655,7 @@ const TestDataGeneration = () => {
 
   return (
     <div className="min-h-screen bg-gray-950">
-      <Header selectedBrand={selectedBrand} onToggleChat={() => setIsChatOpen(true)} />
+      <Header selectedBrand={selectedBrand} />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -996,11 +994,6 @@ const TestDataGeneration = () => {
         </Dialog>
       </main>
 
-      {/* AI Chat Sidebar */}
-      <AIChatSidebar
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-      />
     </div>
   );
 };
