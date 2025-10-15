@@ -19,6 +19,8 @@ import PosResults from "./pages/pos/PosResults";
 import SharedVideoComponent from "./pages/SharedVideoComponent";
 import GlobalAIAssistant from "./components/GlobalAIAssistant";
 import { AIAssistantProvider, useAIAssistant } from "./contexts/AIAssistantContext";
+import { useState, useEffect } from "react";
+import LoginPage from "./pages/LoginPage";
 
 const queryClient = new QueryClient();
 
@@ -72,15 +74,15 @@ const App = () => {
   // Removed authentication logic for simplicity
   // Uncomment the following lines if you want to reintroduce authentication
 
-  // const [authenticated, setAuthenticated] = useState(false);
-  // useEffect(() => {
-  //   const isAuth = sessionStorage.getItem("authenticated") === "true";
-  //   setAuthenticated(isAuth);
-  // }, []);
+  const [authenticated, setAuthenticated] = useState(false);
+  useEffect(() => {
+    const isAuth = sessionStorage.getItem("authenticated") === "true";
+    setAuthenticated(isAuth);
+  }, []);
 
-  // if (!authenticated) {
-  //   return <LoginPage onSuccess={() => setAuthenticated(true)} />;
-  // }
+  if (!authenticated) {
+    return <LoginPage onSuccess={() => setAuthenticated(true)} />;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -10,7 +10,7 @@ const LoginPage = ({ onSuccess }) => {
     inputRef.current?.focus();
   }, []);
 
-  const correctPassword = "chicos";
+  const correctPassword = "BAQAPD@2025";
 
   const handleSubmit = (e) => {
     e.preventDefault();
